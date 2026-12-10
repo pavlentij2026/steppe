@@ -1,0 +1,3065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Города Великой Степи — Имперский Атлас</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #0e0c0a;
+      --bg-bronze: #17130f;
+      --gold-border: rgba(214, 174, 84, 0.28);
+      --gold-bright: rgba(234, 194, 98, 0.72);
+      --gold-text: #e6c167;
+      --emerald: #2ab7a9;
+      --crimson: #dc3545;
+      --azure: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-obsidian);
+      color: #efe7da;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    .font-imperial { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    /* Imperial Glass & Antique Gold Chrome */
+    .glass-panel {
+      background: linear-gradient(165deg, rgba(28, 23, 18, 0.92) 0%, rgba(15, 12, 10, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(246, 217, 146, 0.1);
+    }
+    .glass-subtle {
+      background: rgba(24, 19, 15, 0.78);
+      border: 1px solid rgba(214, 174, 84, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.04);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d078 0%, #c99733 55%, #9d6f1b 100%);
+      color: #140f0a;
+      border: 1px solid rgba(255, 235, 175, 0.6);
+      box-shadow: 0 4px 18px rgba(201, 151, 51, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: all 0.16s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-gold:active { transform: translateY(0); }
+
+    .btn-bronze {
+      background: rgba(26, 21, 16, 0.92);
+      border: 1px solid var(--gold-border);
+      color: #f3eadb;
+      transition: all 0.16s ease;
+    }
+    .btn-bronze:hover { border-color: var(--gold-bright); background: rgba(38, 30, 22, 0.96); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0e0c0a; }
+    ::-webkit-scrollbar-thumb { background: rgba(214, 174, 84, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(234, 194, 98, 0.7); }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track { display: flex; width: max-content; animation: tickerScroll 46s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    .qr-container svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+    .mobile-shell { height: 100dvh; max-height: 100dvh; }
+  </style>
+</head>
+<body class="bg-[#0e0c0a] text-[#efe7da] select-none antialiased">
+
+  <!-- Toast Notifications -->
+  <div id="toast-root" class="fixed top-4 right-4 z-[150] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Modal Dialog -->
+  <div id="modal-root" class="fixed inset-0 z-[140] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto relative">
+      <div class="flex items-center justify-between border-b border-[#d6ae54]/25 pb-3 mb-4">
+        <h3 id="modal-title" class="font-imperial text-2xl font-bold text-[#e6c167] tracking-wide"></h3>
+        <button id="modal-close" class="w-9 h-9 rounded-lg bg-[#241d17] hover:bg-[#332920] text-[#d6c9b4] flex items-center justify-center text-xl">&times;</button>
+      </div>
+      <div id="modal-body" class="text-sm text-[#e7decb]"></div>
+    </div>
+  </div>
+
+  <!-- Built-In Student Phone Simulator Drawer -->
+  <div id="sim-drawer" class="fixed inset-y-0 right-0 z-[130] w-full max-w-[400px] bg-[#0e0c0a] border-l border-[#d6ae54]/40 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="bg-[#17130f] border-b border-[#d6ae54]/30 px-4 py-2.5 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#2ab7a9] animate-pulse"></span>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#e6c167]">Тест-телефон ученика</span>
+      </div>
+      <button id="sim-close" class="px-3 py-1.5 rounded-lg bg-[#261f18] hover:bg-[#352b21] text-xs font-semibold text-[#e7decb]">Закрыть &times;</button>
+    </div>
+    <div id="sim-root" class="flex-1 overflow-hidden relative flex flex-col"></div>
+  </div>
+
+  <!-- Main App Root -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. BESPOKE INLINE SVG ICON LIBRARY (ZERO SYSTEM EMOJIS)
+    // =========================================================================
+    const SVG = {
+      dinar: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#e6c167" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke-dasharray="2 2"/><path d="M12 7.5v9M9.5 10h5"/></svg>`,
+      wheat: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.9" stroke-linecap="round"><path d="M12 22V6"/><path d="M12 15c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6z"/><path d="M12 11c3.5 0 6-2.5 6-6-3.5 0-6 2.5 6 6z"/><path d="M12 19c3 0 5-2 5-4.5-3 0-5 2-5 4.5z"/></svg>`,
+      anvil: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round"><polygon points="12 3 21 9 18 20 6 20 3 9 12 3"/><path d="M12 3v17M3 9l9 4 9-4"/></svg>`,
+      silk: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="1.9" stroke-linecap="round"><path d="M7 5h10l-1.5 4h-7L7 5z"/><path d="M6.5 9c-2 2.5-2 7 1 10h9c3-3 3-7.5 1-10h-11z"/><path d="M9 19v2h6v-2"/></svg>`,
+      people: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#f5efe6" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20v-1a4 4 0 0 1 6-3.5"/></svg>`,
+      sabers: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5" opacity="0.55"/></svg>`,
+      tower: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21h16M6 21V9h12v12M5 9V5h3v2h2V5h4v2h2V5h3v4M10 21v-5a2 2 0 0 1 4 0v5"/></svg>`,
+      caravan: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M12 14.5V20M4 12h5.5M14.5 12H20M6.3 6.3l3.9 3.9M13.8 13.8l3.9 3.9"/></svg>`,
+      shield: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L4 5v6c0 5.5 3.5 10.5 8 11 4.5-.5 8-5.5 8-11V5l-8-3z"/></svg>`,
+      handshake: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l3 6 6 1-4.5 4.5 1 6.5L12 17l-5.5 3 1-6.5L3 9l6-1 3-6z"/></svg>`,
+      dome: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#2ab7a9" stroke-width="1.9"><path d="M12 3c-3.5 3-5.5 5.5-5.5 8.5h11C17.5 8.5 15.5 6 12 3z"/><path d="M4 21h16M6 11.5V21M18 11.5V21M10 21v-4a2 2 0 0 1 4 0v4"/></svg>`,
+      walls: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.9"><path d="M3 21h18V9h-3v3h-3V9h-3v3H9V9H6v3H3v9z"/></svg>`,
+      crown: `<svg class="w-5 h-5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#e6c167" stroke-width="1.9"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg>`,
+      qr: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>`,
+      phone: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>`,
+      pause: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`,
+      play: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      bolt: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#e6c167" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      scroll: `<svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. PURE-JS CRISP QR CODE GENERATOR (ZERO DEPENDENCIES, VERSION 1-10, ECC L)
+    // =========================================================================
+    const QRGen = (() => {
+      // GF(256) tables for Reed-Solomon (poly 0x11d)
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x; LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+      function rsPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsPoly(ecLen);
+        const res = new Uint8Array(ecLen);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ res[0];
+          res.copyWithin(0, 1);
+          res[ecLen - 1] = 0;
+          if (factor !== 0) {
+            for (let j = 0; j < ecLen; j++) res[j] ^= gfMul(gen[j + 1], factor);
+          }
+        }
+        return res;
+      }
+
+      // Version 1..10 ECC-L specs: [totalDataBytes, ecPerBlock, numBlocksGroup1, dataPerBlock1, numBlocksGroup2, dataPerBlock2, alignCenters]
+      const VER = [
+        null,
+        [19,  7,  1, 19, 0, 0, []],
+        [34,  10, 1, 34, 0, 0, [6, 18]],
+        [55,  15, 1, 55, 0, 0, [6, 22]],
+        [80,  20, 1, 80, 0, 0, [6, 26]],
+        [108, 26, 1, 108, 0, 0, [6, 30]],
+        [136, 18, 2, 68, 0, 0, [6, 34]],
+        [156, 20, 2, 78, 0, 0, [6, 22, 38]],
+        [194, 24, 2, 97, 0, 0, [6, 24, 42]],
+        [232, 30, 2, 116, 0, 0, [6, 26, 46]],
+        [274, 18, 2, 68, 2, 69, [6, 28, 50]]
+      ];
+
+      // Precomputed 15-bit format strings for ECC-L (01) and masks 0..7
+      const FMT_L = [0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976];
+      // Precomputed 18-bit version info for V7..V10
+      const VER_INFO = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
+
+      function generateMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        let v = 1;
+        while (v <= 10) {
+          const cap = VER[v][0] - (v <= 9 ? 2 : 3);
+          if (bytes.length <= cap) break;
+          v++;
+        }
+        if (v > 10) throw new Error('URL too long for QR');
+
+        const [totalData, ecLen, b1, d1, b2, d2, aligns] = VER[v];
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, v <= 9 ? 8 : 16);
+        bytes.forEach(b => pushBits(b, 8));
+        pushBits(0, Math.min(4, totalData * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataBytes.push(b);
+        }
+        let padToggle = 0;
+        while (dataBytes.length < totalData) {
+          dataBytes.push(padToggle ? 0x11 : 0xec);
+          padToggle ^= 1;
+        }
+
+        // Split into RS blocks and interleave
+        const blocks = [], ecs = [];
+        let offset = 0;
+        for (let i = 0; i < b1; i++) { const blk = dataBytes.slice(offset, offset + d1); offset += d1; blocks.push(blk); ecs.push(rsEncode(blk, ecLen)); }
+        for (let i = 0; i < b2; i++) { const blk = dataBytes.slice(offset, offset + d2); offset += d2; blocks.push(blk); ecs.push(rsEncode(blk, ecLen)); }
+
+        const stream = [];
+        const maxD = Math.max(d1, d2);
+        for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.length) stream.push(b[i]); });
+        for (let i = 0; i < ecLen; i++) ecs.forEach(e => stream.push(e[i]));
+
+        const size = 17 + v * 4;
+        const mod = Array.from({ length: size }, () => new Int8Array(size)); // 0=empty, 1=dark, -1=light
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setF = (r, c, dark) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = dark ? 1 : -1; isFunc[r][c] = 1; }
+        };
+
+        // Finder patterns + separators
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const dark = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setF(r, c, dark);
+            }
+          }
+        };
+        drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+
+        // Alignment patterns
+        for (const r of aligns) {
+          for (const c of aligns) {
+            if (isFunc[r][c]) continue;
+            for (let dr = -2; dr <= 2; dr++)
+              for (let dc = -2; dc <= 2; dc++)
+                setF(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFunc[6][i]) setF(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setF(i, 6, i % 2 === 0);
+        }
+        setF(size - 8, 8, true); // Dark module
+
+        // Reserve format info areas
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) isFunc[8][i] = 1;
+          if (!isFunc[i][8]) isFunc[i][8] = 1;
+        }
+        for (let i = size - 8; i < size; i++) {
+          if (!isFunc[8][i]) isFunc[8][i] = 1;
+          if (!isFunc[i][8]) isFunc[i][8] = 1;
+        }
+
+        // Version info (V >= 7)
+        if (v >= 7) {
+          const vi = VER_INFO[v];
+          for (let i = 0; i < 18; i++) {
+            const bit = ((vi >> i) & 1) === 1;
+            const a = Math.floor(i / 3), b = size - 11 + (i % 3);
+            setF(a, b, bit); setF(b, a, bit);
+          }
+        }
+
+        // Place data bits (Mask 0: (r + c) % 2 === 0)
+        let bitIdx = 0;
+        const totalBits = stream.length * 8;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              const upward = ((right + 1) & 2) === 0;
+              const r = upward ? (size - 1 - vert) : vert;
+              if (!isFunc[r][c]) {
+                let dark = false;
+                if (bitIdx < totalBits) {
+                  dark = ((stream[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) === 1;
+                  bitIdx++;
+                }
+                if ((r + c) % 2 === 0) dark = !dark; // Mask 0
+                mod[r][c] = dark ? 1 : -1;
+              }
+            }
+          }
+        }
+
+        // Write format info for ECC-L, Mask 0
+        const fmt = FMT_L[0];
+        for (let i = 0; i <= 5; i++) setF(8, i, ((fmt >> (14 - i)) & 1) === 1);
+        setF(8, 7, ((fmt >> 8) & 1) === 1);
+        setF(8, 8, ((fmt >> 7) & 1) === 1);
+        setF(7, 8, ((fmt >> 6) & 1) === 1);
+        for (let i = 9; i < 15; i++) setF(14 - i, 8, ((fmt >> (14 - i)) & 1) === 1);
+        for (let i = 0; i < 8; i++) setF(8, size - 1 - i, ((fmt >> i) & 1) === 1);
+        for (let i = 8; i < 15; i++) setF(size - 15 + i, 8, ((fmt >> i) & 1) === 1);
+
+        return { size, mod };
+      }
+
+      function toSvg(text) {
+        try {
+          const { size, mod } = generateMatrix(text);
+          const quiet = 4;
+          const total = size + quiet * 2;
+          let paths = '';
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (mod[r][c] === 1) paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+          return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${paths}" fill="#0e0c0a"/></svg>`;
+        } catch (e) {
+          return `<div class="p-4 text-xs text-rose-700 font-bold">Ошибка QR: слишком длинная ссылка</div>`;
+        }
+      }
+      return { toSvg };
+    })();
+
+    // =========================================================================
+    // 3. ZERO-DEPENDENCY NATIVE MQTT 3.1.1 OVER WEBSOCKET CLIENT (~105 LINES)
+    // =========================================================================
+    class NativeMQTT {
+      constructor(url, clientId) {
+        this.url = url;
+        this.clientId = clientId;
+        this.ws = null;
+        this.connected = false;
+        this.closed = false;
+        this.pingTimer = null;
+        this.pktId = 1;
+        this.onConnect = null;
+        this.onMessage = null;
+        this.onClose = null;
+        this.onError = null;
+      }
+
+      static encodeStr(s) {
+        const b = new TextEncoder().encode(s);
+        const out = new Uint8Array(2 + b.length);
+        out[0] = (b.length >> 8) & 0xff; out[1] = b.length & 0xff;
+        out.set(b, 2);
+        return out;
+      }
+
+      static encodeVarint(n) {
+        const out = [];
+        do {
+          let d = n & 0x7f; n >>= 7;
+          if (n > 0) d |= 0x80;
+          out.push(d);
+        } while (n > 0);
+        return new Uint8Array(out);
+      }
+
+      static concat(...arrs) {
+        const len = arrs.reduce((s, a) => s + a.length, 0);
+        const out = new Uint8Array(len);
+        let off = 0;
+        for (const a of arrs) { out.set(a, off); off += a.length; }
+        return out;
+      }
+
+      connect() {
+        this.closed = false;
+        try {
+          this.ws = new WebSocket(this.url, 'mqtt');
+          this.ws.binaryType = 'arraybuffer';
+        } catch (e) {
+          if (this.onError) this.onError(e);
+          return;
+        }
+        this.ws.onopen = () => {
+          const proto = NativeMQTT.encodeStr('MQTT');
+          const header = new Uint8Array([4, 0x02, 0, 25]); // Level 4, CleanSession, KeepAlive 25s
+          const payload = NativeMQTT.encodeStr(this.clientId);
+          const body = NativeMQTT.concat(proto, header, payload);
+          const pkt = NativeMQTT.concat(new Uint8Array([0x10]), NativeMQTT.encodeVarint(body.length), body);
+          this.ws.send(pkt);
+        };
+        this.ws.onmessage = (ev) => this._parse(new Uint8Array(ev.data));
+        this.ws.onerror = (e) => { if (this.onError) this.onError(e); };
+        this.ws.onclose = () => {
+          this.connected = false;
+          if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
+          if (!this.closed && this.onClose) this.onClose();
+        };
+      }
+
+      _parse(buf) {
+        let i = 0;
+        while (i < buf.length) {
+          const type = buf[i] >> 4;
+          const flags = buf[i] & 0x0f;
+          i++;
+          let mult = 1, rem = 0, digit;
+          do {
+            if (i >= buf.length) return;
+            digit = buf[i++];
+            rem += (digit & 0x7f) * mult;
+            mult *= 128;
+          } while ((digit & 0x80) !== 0);
+
+          const end = i + rem;
+          if (end > buf.length) return;
+
+          if (type === 2) { // CONNACK
+            if (buf[i + 1] === 0) {
+              this.connected = true;
+              this.pingTimer = setInterval(() => {
+                if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xc0, 0x00]));
+              }, 18000);
+              if (this.onConnect) this.onConnect();
+            } else if (this.onError) this.onError(new Error('CONNACK ' + buf[i + 1]));
+          } else if (type === 3) { // PUBLISH
+            const tLen = (buf[i] << 8) | buf[i + 1];
+            const topic = new TextDecoder().decode(buf.subarray(i + 2, i + 2 + tLen));
+            let pStart = i + 2 + tLen;
+            if (((flags >> 1) & 0x03) > 0) pStart += 2; // Skip packetId for QoS > 0
+            const payload = new TextDecoder().decode(buf.subarray(pStart, end));
+            if (this.onMessage) this.onMessage(topic, payload);
+          }
+          i = end;
+        }
+      }
+
+      subscribe(topic) {
+        if (!this.connected || !this.ws) return;
+        const pid = this.pktId++ & 0xffff;
+        const body = NativeMQTT.concat(new Uint8Array([pid >> 8, pid & 0xff]), NativeMQTT.encodeStr(topic), new Uint8Array([0]));
+        this.ws.send(NativeMQTT.concat(new Uint8Array([0x82]), NativeMQTT.encodeVarint(body.length), body));
+      }
+
+      publish(topic, text, retain = false) {
+        if (!this.connected || !this.ws) return;
+        const tBytes = NativeMQTT.encodeStr(topic);
+        const pBytes = new TextEncoder().encode(text);
+        const body = NativeMQTT.concat(tBytes, pBytes);
+        const head = retain ? 0x31 : 0x30;
+        this.ws.send(NativeMQTT.concat(new Uint8Array([head]), NativeMQTT.encodeVarint(body.length), body));
+      }
+
+      close() {
+        this.closed = true;
+        this.connected = false;
+        if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
+        if (this.ws) { try { this.ws.close(); } catch (e) {} this.ws = null; }
+      }
+    }
+
+    // =========================================================================
+    // 4. GAME CONSTANTS, 5 REGIONS, 25 HISTORICAL CITIES & BUILDINGS
+    // =========================================================================
+    const TICK_MS = 30000;       // 30s = 1 game month
+    const BUILD_MS = 15000;      // 15s building upgrade timer
+    const CARAVAN_MS = 25000;    // 25s caravan travel
+    const CAMPAIGN_MS = 25000;   // 25s coalition rally
+    const SHIELD_MS = 150000;    // 2.5 min recovery shield
+    const TREACHERY_MS = 180000; // 3 min betrayal penalty
+
+    const ZONES = {
+      syr:    { id: 'syr',    name: 'Долина Сырдарьи',     color: '#e6c167', bonus: '++Еда, ++Казна', deficit: '--Материалы', start: { g: 340, f: 260, m: 55,  gd: 70,  p: 100, a: 20 } },
+      sem:    { id: 'sem',    name: 'Семиречье',           color: '#2ab7a9', bonus: '++Товары, ++Казна', deficit: '--Воины', start: { g: 310, f: 140, m: 95,  gd: 160, p: 100, a: 12 } },
+      steppe: { id: 'steppe', name: 'Центральная Степь',   color: '#e05260', bonus: '++Воины, +Еда', deficit: '--Материалы', start: { g: 210, f: 200, m: 50,  gd: 65,  p: 100, a: 38 } },
+      mines:  { id: 'mines',  name: 'Предгорья и Рудники', color: '#38bdf8', bonus: '++Материалы', deficit: '--Еда', start: { g: 240, f: 90,  m: 230, gd: 90,  p: 100, a: 22 } },
+      west:   { id: 'west',   name: 'Запад и Приаралье',   color: '#b784f5', bonus: '++Казна, +Товары', deficit: '--Воины, --Матер.', start: { g: 400, f: 135, m: 60,  gd: 145, p: 100, a: 12 } }
+    };
+
+    const ALL_CITIES = [
+      // Долина Сырдарьи
+      { id: 'otrar',  name: 'Отрар',      z: 'syr',    x: 495, y: 455 },
+      { id: 'sygnak', name: 'Сыгнак',     z: 'syr',    x: 418, y: 392 },
+      { id: 'sauran', name: 'Сауран',     z: 'syr',    x: 465, y: 422 },
+      { id: 'yasy',   name: 'Ясы',        z: 'syr',    x: 525, y: 402 },
+      { id: 'zhent',  name: 'Жент',       z: 'syr',    x: 355, y: 365 },
+      // Семиречье
+      { id: 'taraz',     name: 'Тараз',      z: 'sem', x: 645, y: 448 },
+      { id: 'balasagun', name: 'Баласагун',  z: 'sem', x: 752, y: 422 },
+      { id: 'suyab',     name: 'Суяб',       z: 'sem', x: 798, y: 375 },
+      { id: 'koilyk',    name: 'Койлык',     z: 'sem', x: 855, y: 292 },
+      { id: 'merke',     name: 'Мерке',      z: 'sem', x: 700, y: 465 },
+      // Центральная Степь
+      { id: 'bozok',     name: 'Бозок',      z: 'steppe', x: 560, y: 155 },
+      { id: 'ashnas',    name: 'Ашнас',      z: 'steppe', x: 420, y: 245 },
+      { id: 'suzak',     name: 'Сузак',      z: 'steppe', x: 530, y: 325 },
+      { id: 'karnak',    name: 'Карнак',     z: 'steppe', x: 648, y: 265 },
+      { id: 'altynasar', name: 'Алтын-Асар', z: 'steppe', x: 485, y: 198 },
+      // Предгорья и Рудники
+      { id: 'almalyk',  name: 'Алмалык',  z: 'mines', x: 912, y: 362 },
+      { id: 'kulan',    name: 'Кулан',    z: 'mines', x: 745, y: 505 },
+      { id: 'ispijab',  name: 'Испиджаб', z: 'mines', x: 575, y: 518 },
+      { id: 'uzgent',   name: 'Узгент',   z: 'mines', x: 660, y: 540 },
+      { id: 'kenjide',  name: 'Кенджиде', z: 'mines', x: 830, y: 478 },
+      // Запад и Приаралье
+      { id: 'saraichik',     name: 'Сарайчик',     z: 'west', x: 118, y: 268 },
+      { id: 'yangikent',     name: 'Янгикент',     z: 'west', x: 265, y: 360 },
+      { id: 'barchynlykent', name: 'Барчынлыкент', z: 'west', x: 295, y: 432 },
+      { id: 'shash',         name: 'Шаш',          z: 'west', x: 215, y: 488 },
+      { id: 'vesij',         name: 'Весидж',       z: 'west', x: 175, y: 345 }
+    ];
+
+    const SILK_ROADS = [
+      ['saraichik','vesij'], ['vesij','yangikent'], ['yangikent','zhent'], ['zhent','sygnak'],
+      ['sygnak','sauran'], ['sauran','otrar'], ['otrar','ispijab'], ['otrar','taraz'],
+      ['taraz','merke'], ['merke','balasagun'], ['balasagun','suyab'], ['suyab','koilyk'],
+      ['suyab','almalyk'], ['bozok','altynasar'], ['altynasar','ashnas'], ['altynasar','suzak'],
+      ['suzak','yasy'], ['yasy','otrar'], ['karnak','suzak'], ['karnak','balasagun'],
+      ['yangikent','barchynlykent'], ['barchynlykent','shash'], ['ispijab','uzgent'], ['kulan','kenjide']
+    ];
+
+    const BUILDINGS = [
+      { key: 'farms',     name: 'Земли и Пастбища',     icon: SVG.wheat,   desc: '+Еда каждый месяц', baseG: 80, baseM: 35 },
+      { key: 'mines',     name: 'Рудник и Каменоломня', icon: SVG.anvil,   desc: '+Материалы каждый месяц', baseG: 90, baseM: 40 },
+      { key: 'workshops', name: 'Мастерские',           icon: SVG.silk,    desc: 'Материалы → Товары', baseG: 100, baseM: 45 },
+      { key: 'market',    name: 'Караван-сарай и Рынок',icon: SVG.caravan, desc: '+слот каравана, +15% торг., +Привлек.', baseG: 110, baseM: 50 },
+      { key: 'walls',     name: 'Крепостные стены',     icon: SVG.walls,   desc: '+25% обороны/ур., снижает грабёж', baseG: 100, baseM: 70 },
+      { key: 'barracks',  name: 'Казармы и Кузница',    icon: SVG.sabers,  desc: '+лимит и сила армии, -цена найма', baseG: 110, baseM: 60 },
+      { key: 'madrasa',   name: 'Медресе, Бани и Арыки',icon: SVG.dome,    desc: '++Привлекательность и +40 очков/ур.', baseG: 140, baseM: 65 }
+    ];
+
+    const EVENTS_META = {
+      dzhut:        { id: 'dzhut',        name: 'Великий Джут',         desc: 'Производство еды снижено вдвое на 2 минуты!', dur: 120000 },
+      gold_caravan: { id: 'gold_caravan', name: 'Золотой караван',      desc: 'Прибыль всех караванов удвоена (x2) на 2 минуты!', dur: 120000 },
+      invasion:     { id: 'invasion',     name: 'Нашествие кочевников', desc: 'Города без Стен 2 ур. или 30 воинов потеряли 20% казны!', dur: 15000 },
+      renaissance:  { id: 'renaissance',  name: 'Эпоха Ренессанса',     desc: 'Постройка Медресе и Бань дешевле на 40% на 2 минуты!', dur: 120000 }
+    };
+
+    const BOT_NAMES = [
+      'Хан Бату','Купец Али','Бек Темир','Султан Касым','Мудрец Фараби','Батыр Кобланды',
+      'Эмир Тимур','Ханша Томирис','Караванщик Саид','Бек Арслан','Хан Жанибек','Ер-Таргын',
+      'Зодчий Махмуд','Купец Юсуф','Хан Керей','Батыр Алпамыс','Эмир Едиге','Ханша Айша',
+      'Бек Даулет','Султан Бейбарс','Купец Рашид','Хан Хакназар','Батыр Карасай','Ясави','Бек Нурлан'
+    ];
+    const RES_NAMES = { gold: 'Казна', food: 'Еда', materials: 'Материалы', goods: 'Товары' };
+
+    // =========================================================================
+    // 5. COMPACT SERIALIZATION (KEEPS PAYLOAD < 3.4 KB FOR NTFY-443)
+    // =========================================================================
+    function packRoom(r) {
+      return {
+        c: r.roomCode, s: r.status[0], m: r.month, t: r.lastTickAt,
+        b: r.banksClosed ? 1 : 0, h: r.hideTop5 ? 1 : 0,
+        e: r.activeEvent ? [r.activeEvent.id, r.activeEvent.expiresAt] : null,
+        cs: r.cities.map(x => [
+          x.id, x.ownerId || '', x.ownerName || '', x.isBot ? 1 : 0,
+          x.gold, x.food, x.materials, x.goods, x.population, x.army,
+          x.taxRate[0],
+          x.buildings.farms, x.buildings.mines, x.buildings.workshops, x.buildings.market,
+          x.buildings.walls, x.buildings.barracks, x.buildings.madrasa,
+          x.attractiveness, x.shieldUntil, x.treacheryUntil, x.vassalOf || '',
+          x.stats.tradeProfit, x.stats.raidsWon, x.stats.timesRaided, x.stats.defaults,
+          x.buildingJob ? [x.buildingJob.key, x.buildingJob.finishesAt] : 0
+        ]),
+        cv: (r.caravans || []).slice(0, 18).map(v => [v.id, v.fromId, v.toId, v.goodsAmount, v.startedAt, v.arrivesAt]),
+        mg: (r.migrations || []).slice(0, 12).map(v => [v.fromId, v.toId, v.startedAt, v.arrivesAt]),
+        cp: (r.campaigns || []).map(v => [
+          v.id, v.targetId, v.initiatorId,
+          v.attackers.map(a => [a.cityId, a.army]),
+          v.defenders.map(d => [d.cityId, d.army]),
+          v.ransomOffer ? v.ransomOffer.amount : 0,
+          v.startedAt, v.resolvesAt
+        ]),
+        tr: (r.treaties || []).map(v => [v.id, v.type[0], v.cityA, v.cityB, v.status[0]]),
+        ln: (r.loans || []).filter(l => l.status !== 'paid').map(v => [
+          v.id, v.lenderId, v.borrowerId, v.principal, v.totalDue, v.remainingDue, v.ticksLeft, v.paymentPerTick, v.defaulted ? 1 : 0, v.status[0]
+        ]),
+        to: (r.tradeOffers || []).map(v => [v.id, v.fromId, v.toId, v.offerRes, v.offerAmt, v.wantRes, v.wantAmt]),
+        nw: (r.news || []).slice(0, 6).map(n => n.text)
+      };
+    }
+
+    function unpackRoom(p) {
+      const sMap = { l: 'lobby', p: 'playing', z: 'paused', e: 'ended' };
+      const txMap = { l: 'low', m: 'medium', h: 'high' };
+      const stMap = { p: 'pending', a: 'active' };
+      const tplMap = Object.fromEntries(ALL_CITIES.map(c => [c.id, c]));
+      return {
+        roomCode: p.c,
+        status: sMap[p.s] || 'lobby',
+        month: p.m,
+        lastTickAt: p.t,
+        banksClosed: !!p.b,
+        hideTop5: !!p.h,
+        activeEvent: p.e ? { id: p.e[0], name: EVENTS_META[p.e[0]]?.name || '', desc: EVENTS_META[p.e[0]]?.desc || '', expiresAt: p.e[1] } : null,
+        cities: (p.cs || []).map(a => {
+          const tpl = tplMap[a[0]] || ALL_CITIES[0];
+          return {
+            id: a[0], name: tpl.name, zoneId: tpl.z, zoneName: ZONES[tpl.z].name, x: tpl.x, y: tpl.y,
+            ownerId: a[1] || null, ownerName: a[2] || '', isBot: !!a[3],
+            gold: a[4], food: a[5], materials: a[6], goods: a[7], population: a[8], army: a[9],
+            taxRate: txMap[a[10]] || 'medium',
+            buildings: { farms: a[11], mines: a[12], workshops: a[13], market: a[14], walls: a[15], barracks: a[16], madrasa: a[17] },
+            attractiveness: a[18], shieldUntil: a[19], treacheryUntil: a[20], vassalOf: a[21] || null,
+            stats: { tradeProfit: a[22], raidsWon: a[23], timesRaided: a[24], defaults: a[25] },
+            buildingJob: Array.isArray(a[26]) ? { key: a[26][0], finishesAt: a[26][1] } : null
+          };
+        }),
+        caravans: (p.cv || []).map(v => ({ id: v[0], fromId: v[1], toId: v[2], goodsAmount: v[3], startedAt: v[4], arrivesAt: v[5] })),
+        migrations: (p.mg || []).map(v => ({ fromId: v[0], toId: v[1], startedAt: v[2], arrivesAt: v[3] })),
+        campaigns: (p.cp || []).map(v => ({
+          id: v[0], targetId: v[1], initiatorId: v[2],
+          attackers: v[3].map(x => ({ cityId: x[0], army: x[1] })),
+          defenders: v[4].map(x => ({ cityId: x[0], army: x[1] })),
+          ransomOffer: v[5] ? { amount: v[5], status: 'pending' } : null,
+          startedAt: v[6], resolvesAt: v[7]
+        })),
+        treaties: (p.tr || []).map(v => ({ id: v[0], type: v[1] === 'a' ? 'alliance' : 'trade', cityA: v[2], cityB: v[3], status: stMap[v[4]] || 'active' })),
+        loans: (p.ln || []).map(v => ({
+          id: v[0], lenderId: v[1], borrowerId: v[2], principal: v[3], totalDue: v[4],
+          remainingDue: v[5], ticksLeft: v[6], paymentPerTick: v[7], defaulted: !!v[8], status: stMap[v[9]] || 'active'
+        })),
+        tradeOffers: (p.to || []).map(v => ({ id: v[0], fromId: v[1], toId: v[2], offerRes: v[3], offerAmt: v[4], wantRes: v[5], wantAmt: v[6], status: 'pending' })),
+        news: (p.nw || []).map((txt, i) => ({ id: 'n' + i, text: txt }))
+      };
+    }
+
+    // =========================================================================
+    // 6. MULTI-BROKER NETWORKBUS (PORT 443 PRIORITY + BROADCASTCHANNEL)
+    // =========================================================================
+    const CHANNELS = [
+      { id: 0, short: 'Eclipse-443', name: 'Eclipse WSS (Порт 443)', url: 'wss://mqtt.eclipseprojects.io/mqtt', type: 'mqtt' },
+      { id: 1, short: 'EMQX',        name: 'EMQX Cloud (WSS)',       url: 'wss://broker.emqx.io:8084/mqtt',     type: 'mqtt' },
+      { id: 2, short: 'HiveMQ',      name: 'HiveMQ Cloud (WSS)',     url: 'wss://broker.hivemq.com:8884/mqtt',  type: 'mqtt' },
+      { id: 3, short: 'HTTPS-443',   name: 'ntfy.sh (Чистый HTTPS)', url: 'https://ntfy.sh',                    type: 'ntfy' }
+    ];
+
+    class NetworkBus {
+      constructor() {
+        this.role = null; // 'host' | 'client'
+        this.chIdx = 0;
+        this.roomCode = '';
+        this.mqtt = null;
+        this.sse = null;
+        this.bc = null;
+        this.status = 'offline';
+        this.pingMs = 0;
+        this.reconnectTimer = null;
+        this.backoff = 1500;
+        this.onState = null;
+        this.onAction = null;
+        this.onStatus = null;
+        this.seenIds = new Set();
+        this.queue = [];
+      }
+
+      setStatus(s, ping = this.pingMs) {
+        this.status = s; this.pingMs = ping;
+        if (this.onStatus) this.onStatus(s, this.chIdx, this.pingMs);
+      }
+
+      close() {
+        if (this.reconnectTimer) { clearTimeout(this.reconnectTimer); this.reconnectTimer = null; }
+        if (this.mqtt) { this.mqtt.close(); this.mqtt = null; }
+        if (this.sse) { try { this.sse.close(); } catch (e) {} this.sse = null; }
+        if (this.bc) { try { this.bc.close(); } catch (e) {} this.bc = null; }
+        this.setStatus('offline', 0);
+      }
+
+      async autoSelectChannel() {
+        for (let i = 0; i < CHANNELS.length; i++) {
+          const res = await this.probe(i);
+          if (res.ok) return { chIdx: i, ping: res.ping };
+        }
+        return { chIdx: 3, ping: 120 };
+      }
+
+      probe(idx) {
+        const ch = CHANNELS[idx];
+        return new Promise((resolve) => {
+          const t0 = Date.now();
+          let done = false;
+          const finish = (ok) => { if (!done) { done = true; clearTimeout(tm); resolve({ ok, ping: Math.max(12, Date.now() - t0) }); } };
+          const tm = setTimeout(() => {
+            if (cl) cl.close();
+            if (es) try { es.close(); } catch (e) {}
+            finish(false);
+          }, 2600);
+
+          let cl = null, es = null;
+          if (ch.type === 'ntfy') {
+            es = new EventSource(`https://ntfy.sh/gvs4_probe_${Math.random().toString(36).slice(2, 8)}/sse`);
+            es.onopen = () => { es.close(); finish(true); };
+            es.onerror = () => { es.close(); finish(false); };
+          } else {
+            cl = new NativeMQTT(ch.url, 'gvs4_prb_' + Math.random().toString(36).slice(2, 8));
+            cl.onConnect = () => { cl.close(); finish(true); };
+            cl.onError = () => { cl.close(); finish(false); };
+            cl.connect();
+          }
+        });
+      }
+
+      connect(role, roomCode, chIdx = 0, initPing = 40) {
+        this.close();
+        this.role = role;
+        this.roomCode = String(roomCode).toUpperCase().trim();
+        this.chIdx = Number(chIdx) >= 0 && Number(chIdx) < CHANNELS.length ? Number(chIdx) : 0;
+        this.backoff = 1500;
+        this.setStatus('connecting', initPing);
+
+        // Concurrent local BroadcastChannel (0ms latency for same-PC tabs & simulator)
+        try {
+          this.bc = new BroadcastChannel('steppe_cities_local_' + this.roomCode);
+          this.bc.onmessage = (ev) => {
+            const msg = ev.data; if (!msg) return;
+            if (this.role === 'host' && msg.t === 'act') this._onAct(msg.d);
+            if (this.role === 'client' && msg.t === 'state' && this.onState) this.onState(unpackRoom(msg.d));
+            if (this.role === 'host' && msg.t === 'req' && app.room) this.bc.postMessage({ t: 'state', d: packRoom(app.room) });
+          };
+          if (this.role === 'client') this.bc.postMessage({ t: 'req' });
+        } catch (e) {}
+
+        this._openTransport();
+      }
+
+      _openTransport() {
+        const ch = CHANNELS[this.chIdx];
+        const t0 = Date.now();
+        if (ch.type === 'ntfy') {
+          const sub = this.role === 'host' ? `gvs4_${this.roomCode}_act` : `gvs4_${this.roomCode}_st`;
+          const es = new EventSource(`https://ntfy.sh/${sub}/sse?since=10m`);
+          this.sse = es;
+          es.onopen = () => {
+            this.backoff = 1500;
+            this.setStatus('online', Math.max(15, Date.now() - t0));
+            if (this.role === 'host' && app.room) this.publishState(app.room);
+            if (this.role === 'client') this._flush();
+          };
+          es.onmessage = (ev) => {
+            try {
+              const env = JSON.parse(ev.data);
+              if (env.event !== 'message' || !env.message) return;
+              const d = JSON.parse(env.message);
+              if (this.role === 'client' && this.onState) this.onState(unpackRoom(d));
+              if (this.role === 'host') this._onAct(d);
+            } catch (e) {}
+          };
+          es.onerror = () => {
+            if (this.sse === es && this.role) {
+              this.setStatus('connecting');
+              es.close();
+              this.reconnectTimer = setTimeout(() => this._openTransport(), this.backoff);
+              this.backoff = Math.min(8000, this.backoff * 1.5);
+            }
+          };
+        } else {
+          const cid = `gvs4_${this.role}_${Math.random().toString(36).slice(2, 9)}`;
+          const cl = new NativeMQTT(ch.url, cid);
+          this.mqtt = cl;
+          const tState = `gvs4/${this.roomCode}/st`;
+          const tAct = `gvs4/${this.roomCode}/act`;
+
+          cl.onConnect = () => {
+            this.backoff = 1500;
+            this.setStatus('online', Math.max(12, Date.now() - t0));
+            if (this.role === 'host') {
+              cl.subscribe(tAct);
+              if (app.room) this.publishState(app.room);
+            } else {
+              cl.subscribe(tState);
+              this._flush();
+            }
+          };
+          cl.onMessage = (topic, payload) => {
+            try {
+              const d = JSON.parse(payload);
+              if (topic === tState && this.role === 'client' && this.onState) this.onState(unpackRoom(d));
+              else if (topic === tAct && this.role === 'host') this._onAct(d);
+            } catch (e) {}
+          };
+          cl.onClose = () => {
+            if (this.mqtt === cl && this.role) {
+              this.setStatus('connecting');
+              this.reconnectTimer = setTimeout(() => this._openTransport(), this.backoff);
+              this.backoff = Math.min(8000, this.backoff * 1.5);
+            }
+          };
+          cl.onError = () => this.setStatus('connecting');
+          cl.connect();
+        }
+      }
+
+      _onAct(act) {
+        if (!act || !act.aid || this.seenIds.has(act.aid)) return;
+        this.seenIds.add(act.aid);
+        if (this.seenIds.size > 500) this.seenIds.delete(this.seenIds.values().next().value);
+        if (this.onAction) this.onAction(act);
+      }
+
+      publishState(room) {
+        const packed = packRoom(room);
+        const json = JSON.stringify(packed);
+        if (this.bc) { try { this.bc.postMessage({ t: 'state', d: packed }); } catch (e) {} }
+        if (CHANNELS[this.chIdx].type === 'ntfy') {
+          fetch(`https://ntfy.sh/gvs4_${this.roomCode}_st`, { method: 'POST', body: json }).catch(() => {});
+        } else if (this.mqtt && this.mqtt.connected) {
+          this.mqtt.publish(`gvs4/${this.roomCode}/st`, json, true);
+        }
+      }
+
+      sendAction(act) {
+        act.aid = Math.random().toString(36).slice(2, 10);
+        if (this.bc) { try { this.bc.postMessage({ t: 'act', d: act }); } catch (e) {} }
+        if (CHANNELS[this.chIdx].type === 'ntfy') {
+          fetch(`https://ntfy.sh/gvs4_${this.roomCode}_act`, { method: 'POST', body: JSON.stringify(act) }).catch(() => this.queue.push(act));
+        } else if (this.mqtt && this.mqtt.connected) {
+          this.mqtt.publish(`gvs4/${this.roomCode}/act`, JSON.stringify(act), false);
+        } else {
+          this.queue.push(act);
+        }
+      }
+
+      _flush() {
+        while (this.queue.length) this.sendAction(this.queue.shift());
+      }
+    }
+
+    const net = new NetworkBus();
+
+    // =========================================================================
+    // 7. URL, PREVIEW DETECTION & UI HELPERS
+    // =========================================================================
+    function isPreviewEnv() {
+      const h = location.href || '', host = location.hostname || '';
+      return h.startsWith('about:') || h.startsWith('blob:') || h.startsWith('file:') ||
+             h.startsWith('data:') || host.includes('googleusercontent.com') ||
+             host.includes('scf.usercontent.goog') || host === '';
+    }
+
+    function getJoinUrl(roomCode, chIdx) {
+      const custom = (localStorage.getItem('gvs4_pub_url') || '').trim();
+      const base = isPreviewEnv() ? custom : (location.origin + location.pathname);
+      if (!base) return '';
+      return `${base.split('?')[0]}?room=${encodeURIComponent(roomCode)}&ch=${chIdx}`;
+    }
+
+    function toast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const cls = {
+        info: 'bg-[#1a1510] border-[#d6ae54]/55 text-[#f5ead6]',
+        success: 'bg-[#0f2622] border-[#2ab7a9]/75 text-[#d4faf5]',
+        error: 'bg-[#2c1015] border-[#f43f5e]/75 text-[#ffe1e6]',
+        warning: 'bg-[#2b1e0c] border-[#e6c167]/80 text-[#fef2d6]'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(14px)'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const m = document.getElementById('modal-root');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal() {
+      const m = document.getElementById('modal-root');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-root').addEventListener('click', e => { if (e.target.id === 'modal-root') closeModal(); });
+
+    function copyText(text) {
+      if (!text) { toast('Сначала загрузите файл на HTTPS-хостинг', 'warning'); return; }
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('Ссылка скопирована!', 'success'); }
+      catch (e) { toast('Не удалось скопировать', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 8. APPLICATION STATE
+    // =========================================================================
+    const app = {
+      view: 'landing', // 'landing' | 'teacher_lobby' | 'teacher_board' | 'student_entry' | 'student_play'
+      cityCount: 20,
+      fillBots: true,
+      room: null,
+      hostTimer: null,
+      syncCounter: 0,
+      simOpen: false,
+      floatingPopups: [], // { x, y, text, color, born }
+      clashRings: [],     // { x, y, born, won }
+
+      student: {
+        playerId: sessionStorage.getItem('gvs4_pid') || ('p_' + Math.random().toString(36).slice(2, 10)),
+        playerName: sessionStorage.getItem('gvs4_pname') || '',
+        roomCode: sessionStorage.getItem('gvs4_room') || '',
+        chIdx: Number(sessionStorage.getItem('gvs4_ch') || 0),
+        cityId: sessionStorage.getItem('gvs4_cid') || null,
+        tab: 'city',
+        room: null
+      },
+
+      sim: {
+        playerId: 'sim_student_1',
+        playerName: 'Алина (Тест)',
+        cityId: null,
+        tab: 'city'
+      }
+    };
+    sessionStorage.setItem('gvs4_pid', app.student.playerId);
+
+    // =========================================================================
+    // 9. GAME ENGINE LOGIC
+    // =========================================================================
+    function generateCities(count) {
+      const zKeys = ['syr', 'sem', 'steppe', 'mines', 'west'];
+      const byZ = Object.fromEntries(zKeys.map(z => [z, ALL_CITIES.filter(c => c.z === z)]));
+      const picked = [];
+      let i = 0;
+      while (picked.length < count) {
+        const z = zKeys[i % 5], tier = Math.floor(i / 5);
+        if (byZ[z][tier]) picked.push(byZ[z][tier]);
+        i++;
+      }
+      return picked.map(tpl => {
+        const z = ZONES[tpl.z];
+        return {
+          id: tpl.id, name: tpl.name, zoneId: tpl.z, zoneName: z.name, x: tpl.x, y: tpl.y,
+          ownerId: null, ownerName: '', isBot: false,
+          gold: z.start.g, food: z.start.f, materials: z.start.m, goods: z.start.gd,
+          population: z.start.p, army: z.start.a,
+          taxRate: 'medium',
+          buildings: { farms: 1, mines: 1, workshops: 1, market: 1, walls: 0, barracks: 1, madrasa: 1 },
+          buildingJob: null,
+          attractiveness: 56, shieldUntil: 0, treacheryUntil: 0, vassalOf: null,
+          stats: { tradeProfit: 0, raidsWon: 0, timesRaided: 0, defaults: 0 }
+        };
+      });
+    }
+
+    function getUpgradeCost(city, key, activeEvent) {
+      const meta = BUILDINGS.find(b => b.key === key);
+      const mult = Math.pow(1.45, city.buildings[key] || 0);
+      let g = Math.round(meta.baseG * mult), m = Math.round(meta.baseM * mult);
+      if (key === 'madrasa' && activeEvent && activeEvent.id === 'renaissance') {
+        g = Math.round(g * 0.6); m = Math.round(m * 0.6);
+      }
+      return { g, m };
+    }
+    function getArmyLimit(c) { return 40 + (c.buildings.barracks || 1) * 35; }
+    function getSoldierCost(c) {
+      const d = Math.max(0.65, 1 - ((c.buildings.barracks || 1) - 1) * 0.08);
+      return { g: Math.round(12 * d), m: Math.round(4 * d) };
+    }
+
+    function calcDeltas(city, r) {
+      const isDzhut = r.activeEvent && r.activeEvent.id === 'dzhut';
+      const foodProd = Math.round((25 + city.buildings.farms * 24) * (city.zoneId === 'syr' ? 1.25 : 1) * (isDzhut ? 0.5 : 1));
+      const matProd = Math.round((14 + city.buildings.mines * 18) * (city.zoneId === 'mines' ? 1.35 : 1));
+      const matUsed = Math.min(city.materials + matProd, city.buildings.workshops * 10);
+      const goodsProd = Math.round(matUsed * 1.15 * (city.zoneId === 'sem' ? 1.25 : 1));
+      const taxMult = city.taxRate === 'low' ? 0.45 : (city.taxRate === 'high' ? 1.05 : 0.75);
+      let taxG = Math.round(city.population * taxMult);
+      if (city.vassalOf) taxG -= Math.round(taxG * 0.15);
+      const foodUpkeep = Math.ceil(city.population * 0.22 + city.army * 0.35);
+      const goldUpkeep = Math.ceil(city.army * 0.5);
+      return { g: taxG - goldUpkeep, f: foodProd - foodUpkeep, m: matProd - matUsed, gd: goodsProd };
+    }
+
+    function calcAttractiveness(city, loans, now) {
+      const comfort = city.buildings.madrasa * 12 + city.buildings.market * 6;
+      const safety = city.buildings.walls * 7;
+      const need = Math.ceil(city.population * 0.25 + city.army * 0.4);
+      const satiety = city.food >= need * 1.5 ? 18 : (city.food >= need ? 8 : -28);
+      const tax = city.taxRate === 'low' ? 14 : (city.taxRate === 'high' ? -18 : 0);
+      const treach = city.treacheryUntil > now ? -20 : 0;
+      const def = (loans || []).some(l => l.borrowerId === city.id && l.defaulted && l.status === 'active') ? -25 : 0;
+      return Math.max(5, Math.min(100, Math.round(35 + comfort + safety + satiety + tax + treach + def)));
+    }
+
+    function calcPowerScore(city, r) {
+      const b = city.buildings;
+      const lvls = b.farms + b.mines + b.workshops + b.market + b.walls + b.barracks + b.madrasa;
+      const vassals = (r.cities || []).filter(c => c.vassalOf === city.id).length;
+      const allies = (r.treaties || []).filter(t => t.type === 'alliance' && t.status === 'active' && (t.cityA === city.id || t.cityB === city.id)).length;
+      let dOut = 0, dIn = 0;
+      (r.loans || []).forEach(l => {
+        if (l.status === 'active' && l.remainingDue > 0) {
+          if (l.borrowerId === city.id) dOut += l.remainingDue;
+          if (l.lenderId === city.id) dIn += l.remainingDue;
+        }
+      });
+      const popPts = Math.round(city.population * 3);
+      const archPts = lvls * 25 + b.madrasa * 15; // Madrasa total = 40/lvl
+      const milPts = Math.round(city.army * 4) + vassals * 150;
+      const wealthPts = Math.floor(city.gold / 10) + Math.floor((city.food + city.materials + city.goods) / 5);
+      const repPts = allies * 100 - (city.stats.defaults || 0) * 200;
+      const debtAdj = Math.floor(dIn / 10) - Math.floor((dOut * 2) / 10);
+      return { total: Math.max(0, popPts + archPts + milPts + wealthPts + repPts + debtAdj), popPts, archPts, milPts, wealthPts, repPts, debtAdj };
+    }
+
+    function pushNews(r, text) {
+      r.news = r.news || [];
+      r.news.unshift({ id: Math.random().toString(36).slice(2, 7), text });
+      if (r.news.length > 12) r.news = r.news.slice(0, 12);
+    }
+
+    // =========================================================================
+    // 10. TEACHER HOST ENGINE & SIMULATION LOOP
+    // =========================================================================
+    async function createTeacherRoom() {
+      app.view = 'teacher_lobby';
+      app.room = null;
+      render();
+
+      const probe = await net.autoSelectChannel();
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+
+      app.room = {
+        roomCode: code,
+        status: 'lobby',
+        month: 1,
+        lastTickAt: Date.now(),
+        banksClosed: false,
+        hideTop5: false,
+        activeEvent: null,
+        cities: generateCities(app.cityCount),
+        caravans: [], migrations: [], campaigns: [], treaties: [], loans: [], tradeOffers: [],
+        news: [{ id: 'n0', text: `Комната ${code} открыта. Правители занимают города Великой Степи.` }]
+      };
+
+      net.onAction = (act) => { if (handleAction(act)) broadcastState(); };
+      net.onStatus = () => updateNetBadge();
+      net.connect('host', code, probe.chIdx, probe.ping);
+      startHostLoop();
+      broadcastState();
+    }
+
+    function switchTeacherChannel(idx) {
+      if (!app.room) return;
+      net.connect('host', app.room.roomCode, idx, 45);
+      toast(`Канал переключён: ${CHANNELS[idx].name}`, 'info');
+      broadcastState();
+    }
+
+    function broadcastState() {
+      if (!app.room) return;
+      net.publishState(app.room);
+      if (app.view === 'teacher_lobby' || (app.view === 'teacher_board' && app.room.status === 'ended')) {
+        render();
+      } else if (app.view === 'teacher_board') {
+        updateBoardHUD();
+      }
+      if (app.simOpen) renderSimulator();
+    }
+
+    function startHostLoop() {
+      if (app.hostTimer) clearInterval(app.hostTimer);
+      app.hostTimer = setInterval(() => {
+        if (!app.room || app.room.status !== 'playing') return;
+        const now = Date.now();
+        let dirty = false;
+
+        // Finish building timers
+        app.room.cities.forEach(c => {
+          if (c.buildingJob && now >= c.buildingJob.finishesAt) {
+            c.buildings[c.buildingJob.key] = Math.min(5, (c.buildings[c.buildingJob.key] || 0) + 1);
+            c.buildingJob = null;
+            c.attractiveness = calcAttractiveness(c, app.room.loans, now);
+            dirty = true;
+          }
+        });
+
+        // Expire events
+        if (app.room.activeEvent && now >= app.room.activeEvent.expiresAt) {
+          pushNews(app.room, `Событие «${app.room.activeEvent.name}» завершилось.`);
+          app.room.activeEvent = null; dirty = true;
+        }
+
+        // Resolve caravans
+        const remCar = [];
+        for (const car of app.room.caravans) {
+          if (now >= car.arrivesAt) { resolveCaravan(car); dirty = true; }
+          else remCar.push(car);
+        }
+        app.room.caravans = remCar;
+
+        // Prune migrations
+        const remMig = app.room.migrations.filter(m => now < m.arrivesAt);
+        if (remMig.length !== app.room.migrations.length) { app.room.migrations = remMig; dirty = true; }
+
+        // Resolve campaigns
+        const remCamp = [];
+        for (const cp of app.room.campaigns) {
+          if (now >= cp.resolvesAt) { resolveCampaign(cp); dirty = true; }
+          else remCamp.push(cp);
+        }
+        app.room.campaigns = remCamp;
+
+        // 30-second Economic Tick
+        if (now - app.room.lastTickAt >= TICK_MS) {
+          runTick();
+          app.room.lastTickAt = now;
+          app.room.month += 1;
+          dirty = true;
+        }
+
+        app.syncCounter++;
+        if (dirty || app.syncCounter % 2 === 0) broadcastState();
+        else updateTickProgress();
+      }, 1000);
+    }
+
+    function resolveCaravan(car) {
+      const from = app.room.cities.find(c => c.id === car.fromId);
+      const to = app.room.cities.find(c => c.id === car.toId);
+      if (!from || !to) return;
+      const dist = Math.hypot(from.x - to.x, from.y - to.y);
+      const distBonus = 1 + Math.min(0.6, dist / 900);
+      const mktBonus = 1 + (from.buildings.market - 1) * 0.15;
+      const hasPact = app.room.treaties.some(t => t.type === 'trade' && t.status === 'active' && ((t.cityA === from.id && t.cityB === to.id) || (t.cityB === from.id && t.cityA === to.id)));
+      const evBonus = (app.room.activeEvent && app.room.activeEvent.id === 'gold_caravan') ? 2 : 1;
+      const total = Math.round(car.goodsAmount * 4.5 * distBonus * mktBonus * (hasPact ? 1.25 : 1) * evBonus);
+      const sShare = Math.round(total * 0.7), rShare = Math.round(total * 0.3);
+      from.gold += sShare; from.stats.tradeProfit += sShare;
+      to.gold += rShare; to.stats.tradeProfit += rShare;
+      app.floatingPopups.push({ x: to.x, y: to.y - 14, text: `+${rShare}`, color: '#f3d078', born: Date.now() });
+      app.floatingPopups.push({ x: from.x, y: from.y - 14, text: `+${sShare}`, color: '#f3d078', born: Date.now() });
+      pushNews(app.room, `Караван ${from.name} → ${to.name} прибыл (+${sShare} / +${rShare} монет).`);
+    }
+
+    function resolveCampaign(camp) {
+      const target = app.room.cities.find(c => c.id === camp.targetId);
+      if (!target) return;
+      let totalAtt = 0, atkPow = 0;
+      camp.attackers.forEach(a => {
+        const c = app.room.cities.find(x => x.id === a.cityId);
+        if (!c) return;
+        totalAtt += a.army;
+        atkPow += a.army * (1 + (c.buildings.barracks - 1) * 0.1);
+      });
+      const atkScore = atkPow * (0.9 + Math.random() * 0.2);
+      const hasDefaultClaim = camp.attackers.some(a =>
+        app.room.loans.some(l => l.lenderId === a.cityId && l.borrowerId === target.id && l.defaulted && l.status === 'active')
+      );
+      let defArmy = target.army;
+      camp.defenders.forEach(d => defArmy += d.army);
+      const defScore = defArmy * (1 + target.buildings.walls * (hasDefaultClaim ? 0.125 : 0.25));
+
+      const won = atkScore > defScore;
+      app.clashRings.push({ x: target.x, y: target.y, born: Date.now(), won });
+
+      if (won) {
+        const ratio = Math.max(0.15, 0.35 - target.buildings.walls * 0.03);
+        const sg = Math.round(target.gold * ratio), sf = Math.round(target.food * ratio),
+              sm = Math.round(target.materials * ratio), sgd = Math.round(target.goods * ratio);
+        target.gold -= sg; target.food -= sf; target.materials -= sm; target.goods -= sgd;
+        target.army = Math.round(target.army * 0.45);
+        target.shieldUntil = Date.now() + SHIELD_MS;
+        target.stats.timesRaided += 1;
+
+        if (target.buildings.walls > 0) target.buildings.walls -= 1;
+        else {
+          const ups = ['farms','mines','workshops','market','barracks','madrasa'].filter(k => target.buildings[k] > 1);
+          if (ups.length) target.buildings[ups[Math.floor(Math.random() * ups.length)]] -= 1;
+        }
+
+        camp.attackers.forEach(a => {
+          const c = app.room.cities.find(x => x.id === a.cityId);
+          if (!c) return;
+          const sh = totalAtt > 0 ? a.army / totalAtt : 0;
+          c.gold += Math.round(sg * sh); c.food += Math.round(sf * sh);
+          c.materials += Math.round(sm * sh); c.goods += Math.round(sgd * sh);
+          c.army += Math.round(a.army * 0.78);
+          c.stats.raidsWon += 1;
+        });
+        camp.defenders.forEach(d => {
+          const c = app.room.cities.find(x => x.id === d.cityId);
+          if (c) c.army += Math.round(d.army * 0.55);
+        });
+
+        let vassalTxt = '';
+        if (camp.attackers.length === 1 && atkScore >= defScore * 2 && !target.vassalOf) {
+          const w = app.room.cities.find(x => x.id === camp.attackers[0].cityId);
+          if (w) { target.vassalOf = w.id; vassalTxt = ` и обложил данью (${w.name})!`; }
+        }
+        const names = camp.attackers.map(a => app.room.cities.find(x => x.id === a.cityId)?.name).filter(Boolean).join(', ');
+        pushNews(app.room, `ШТУРМ УСПЕШЕН: ${names} разграбили ${target.name} (+${sg} монет)${vassalTxt}`);
+      } else {
+        target.army = Math.round(target.army * 0.75);
+        camp.defenders.forEach(d => { const c = app.room.cities.find(x => x.id === d.cityId); if (c) c.army += Math.round(d.army * 0.8); });
+        camp.attackers.forEach(a => { const c = app.room.cities.find(x => x.id === a.cityId); if (c) c.army += Math.round(a.army * 0.45); });
+        pushNews(app.room, `ОБОРОНА ВЫСТОЯЛА: ${target.name} отразил нападение!`);
+      }
+    }
+
+    function runTick() {
+      const now = Date.now();
+      app.room.cities.forEach(city => {
+        const d = calcDeltas(city, app.room);
+        if (city.vassalOf) {
+          const lord = app.room.cities.find(c => c.id === city.vassalOf);
+          const taxMult = city.taxRate === 'low' ? 0.45 : (city.taxRate === 'high' ? 1.05 : 0.75);
+          if (lord) lord.gold += Math.round(Math.round(city.population * taxMult) * 0.15);
+        }
+        city.gold = Math.max(0, city.gold + d.g);
+        city.food = Math.max(0, city.food + d.f);
+        city.materials = Math.max(0, city.materials + d.m);
+        city.goods = Math.max(0, city.goods + d.gd);
+      });
+
+      app.room.loans.forEach(l => {
+        if (l.status !== 'active') return;
+        const br = app.room.cities.find(c => c.id === l.borrowerId);
+        const ln = app.room.cities.find(c => c.id === l.lenderId);
+        if (!br || !ln) return;
+        const pay = Math.min(l.paymentPerTick, l.remainingDue);
+        if (br.gold >= pay) {
+          br.gold -= pay; ln.gold += pay; l.remainingDue -= pay; l.ticksLeft -= 1;
+          if (l.remainingDue <= 0 || l.ticksLeft <= 0) {
+            l.status = 'paid'; l.remainingDue = 0;
+            pushNews(app.room, `${br.name} полностью погасил кредит перед ${ln.name}.`);
+          }
+        } else {
+          if (!l.defaulted) {
+            l.defaulted = true; br.stats.defaults += 1;
+            pushNews(app.room, `ДЕФОЛТ: ${br.name} не смог выплатить долг ${ln.name}!`);
+          }
+          if (br.gold > 0) { ln.gold += br.gold; l.remainingDue = Math.max(0, l.remainingDue - br.gold); br.gold = 0; }
+        }
+      });
+
+      app.room.cities.forEach(c => { c.attractiveness = calcAttractiveness(c, app.room.loans, now); });
+      const avg = app.room.cities.reduce((s, c) => s + c.attractiveness, 0) / app.room.cities.length;
+      const top5 = [...app.room.cities].sort((a, b) => b.attractiveness - a.attractiveness).slice(0, 5);
+
+      app.room.cities.forEach(c => {
+        if (c.attractiveness < avg - 4 && c.population > 35) {
+          const mig = Math.max(2, Math.round(c.population * (0.02 + Math.min(0.03, (avg - c.attractiveness) / 600))));
+          const dest = top5[Math.floor(Math.random() * top5.length)];
+          if (dest && dest.id !== c.id) {
+            c.population -= mig; dest.population += mig;
+            app.room.migrations.push({ fromId: c.id, toId: dest.id, startedAt: now, arrivesAt: now + 9000 });
+          }
+        } else if (c.attractiveness >= 72) {
+          c.population += Math.round(2 + (c.attractiveness - 70) * 0.15);
+        }
+      });
+
+      runBotsAI();
+    }
+
+    function runBotsAI() {
+      const now = Date.now();
+      app.room.cities.filter(c => c.isBot).forEach(bot => {
+        if (bot.attractiveness < 45) bot.taxRate = 'low';
+        else if (bot.gold < 90) bot.taxRate = 'high';
+        else bot.taxRate = 'medium';
+
+        if (bot.food < bot.population * 0.4 && bot.gold >= 60) { bot.gold -= 60; bot.food += 50; }
+
+        if (!bot.buildingJob) {
+          const bKeys = ['farms','market','workshops','madrasa','walls','mines','barracks'];
+          const pick = bKeys[Math.floor(Math.random() * bKeys.length)];
+          if (bot.buildings[pick] < 5) {
+            const cost = getUpgradeCost(bot, pick, app.room.activeEvent);
+            if (bot.gold >= cost.g + 40 && bot.materials >= cost.m) {
+              bot.gold -= cost.g; bot.materials -= cost.m;
+              bot.buildingJob = { key: pick, finishesAt: now + BUILD_MS };
+            }
+          }
+        }
+
+        const activeCar = app.room.caravans.filter(c => c.fromId === bot.id).length;
+        if (bot.goods >= 35 && activeCar < bot.buildings.market && Math.random() < 0.65) {
+          const others = app.room.cities.filter(c => c.id !== bot.id);
+          const to = others[Math.floor(Math.random() * others.length)];
+          if (to) {
+            const amt = Math.min(bot.goods, 40);
+            bot.goods -= amt;
+            app.room.caravans.push({ id: Math.random().toString(36).slice(2, 8), fromId: bot.id, toId: to.id, goodsAmount: amt, startedAt: now, arrivesAt: now + CARAVAN_MS });
+          }
+        }
+
+        const lim = getArmyLimit(bot), sc = getSoldierCost(bot);
+        if (bot.army < lim * 0.65 && bot.gold >= sc.g * 5 + 80 && bot.materials >= sc.m * 5) {
+          bot.gold -= sc.g * 5; bot.materials -= sc.m * 5; bot.army += 5;
+        }
+
+        if (bot.zoneId === 'steppe' && bot.army >= 35 && Math.random() < 0.12) {
+          const targets = app.room.cities.filter(c => c.id !== bot.id && c.shieldUntil < now && !app.room.campaigns.some(cp => cp.targetId === c.id));
+          if (targets.length) {
+            const vic = targets[Math.floor(Math.random() * targets.length)];
+            const send = Math.round(bot.army * 0.6);
+            bot.army -= send;
+            app.room.campaigns.push({
+              id: Math.random().toString(36).slice(2, 8), targetId: vic.id, initiatorId: bot.id,
+              attackers: [{ cityId: bot.id, army: send }], defenders: [], ransomOffer: null,
+              startedAt: now, resolvesAt: now + CAMPAIGN_MS
+            });
+            pushNews(app.room, `ПОХОД: ${bot.name} выступил против ${vic.name}! Сбор 25 сек.`);
+          }
+        }
+      });
+    }
+
+    function handleAction(act) {
+      if (!app.room || !act) return false;
+      const { type, playerId, cityId, p } = act;
+      const now = Date.now();
+
+      if (type === 'claim') {
+        if (app.room.status !== 'lobby') return false;
+        const c = app.room.cities.find(x => x.id === cityId);
+        if (!c || (c.ownerId && c.ownerId !== playerId)) return false;
+        app.room.cities.forEach(x => { if (x.ownerId === playerId) { x.ownerId = null; x.ownerName = ''; x.isBot = false; } });
+        c.ownerId = playerId; c.ownerName = (p.name || 'Правитель').slice(0, 20); c.isBot = false;
+        pushNews(app.room, `${c.ownerName} возглавил город ${c.name}.`);
+        return true;
+      }
+
+      if (app.room.status !== 'playing') return false;
+      const city = app.room.cities.find(x => x.id === cityId && x.ownerId === playerId);
+      if (!city) return false;
+
+      if (type === 'upgrade') {
+        if (city.buildingJob || city.buildings[p.b] >= 5) return false;
+        const cost = getUpgradeCost(city, p.b, app.room.activeEvent);
+        if (city.gold < cost.g || city.materials < cost.m) return false;
+        city.gold -= cost.g; city.materials -= cost.m;
+        city.buildingJob = { key: p.b, finishesAt: now + BUILD_MS };
+        return true;
+      }
+
+      if (type === 'tax') {
+        if (['low','medium','high'].includes(p.rate)) {
+          city.taxRate = p.rate; city.attractiveness = calcAttractiveness(city, app.room.loans, now);
+          return true;
+        }
+      }
+
+      if (type === 'recruit') {
+        const cnt = Math.min(Math.max(1, Number(p.cnt) || 5), getArmyLimit(city) - city.army);
+        if (cnt <= 0) return false;
+        const sc = getSoldierCost(city);
+        if (city.gold < sc.g * cnt || city.materials < sc.m * cnt) return false;
+        city.gold -= sc.g * cnt; city.materials -= sc.m * cnt; city.army += cnt;
+        return true;
+      }
+
+      if (type === 'caravan') {
+        const to = app.room.cities.find(c => c.id === p.to);
+        const amt = Math.max(10, Math.min(city.goods, Number(p.amt) || 20));
+        const active = app.room.caravans.filter(c => c.fromId === city.id).length;
+        if (!to || to.id === city.id || city.goods < amt || active >= city.buildings.market) return false;
+        city.goods -= amt;
+        app.room.caravans.push({ id: Math.random().toString(36).slice(2, 8), fromId: city.id, toId: to.id, goodsAmount: amt, startedAt: now, arrivesAt: now + CARAVAN_MS });
+        return true;
+      }
+
+      if (type === 'market') {
+        const prices = { food: 1.4, materials: 2.2, goods: 3.0 };
+        const pr = prices[p.res]; if (!pr) return false;
+        const amt = 25;
+        if (p.mode === 'buy') {
+          const cost = Math.round(amt * pr * 1.25);
+          if (city.gold < cost) return false;
+          city.gold -= cost; city[p.res] += amt; return true;
+        } else {
+          if (city[p.res] < amt) return false;
+          city[p.res] -= amt; city.gold += Math.round(amt * pr * 0.8); return true;
+        }
+      }
+
+      if (type === 'p2p_propose') {
+        const to = app.room.cities.find(c => c.id === p.to);
+        const oa = Math.max(10, Number(p.oa) || 20), wa = Math.max(10, Number(p.wa) || 20);
+        if (!to || to.id === city.id || city[p.or] < oa) return false;
+        app.room.tradeOffers.push({ id: Math.random().toString(36).slice(2, 8), fromId: city.id, toId: to.id, offerRes: p.or, offerAmt: oa, wantRes: p.wr, wantAmt: wa, status: 'pending' });
+        return true;
+      }
+
+      if (type === 'p2p_resp') {
+        const tr = app.room.tradeOffers.find(t => t.id === p.id && t.toId === city.id);
+        if (!tr) return false;
+        if (p.acc) {
+          const from = app.room.cities.find(c => c.id === tr.fromId);
+          if (from && from[tr.offerRes] >= tr.offerAmt && city[tr.wantRes] >= tr.wantAmt) {
+            from[tr.offerRes] -= tr.offerAmt; from[tr.wantRes] += tr.wantAmt;
+            city[tr.wantRes] -= tr.wantAmt; city[tr.offerRes] += tr.offerAmt;
+            pushNews(app.room, `Сделка: ${from.name} и ${city.name} обменялись ресурсами.`);
+          }
+        }
+        app.room.tradeOffers = app.room.tradeOffers.filter(t => t.id !== tr.id);
+        return true;
+      }
+
+      if (type === 'loan_propose') {
+        if (app.room.banksClosed) return false;
+        const to = app.room.cities.find(c => c.id === p.to);
+        const amt = Math.max(50, Number(p.amt) || 100), rate = Math.max(10, Math.min(50, Number(p.rate) || 20));
+        const ticks = Math.max(4, Math.min(10, Number(p.ticks) || 6));
+        if (!to || to.id === city.id || city.gold < amt) return false;
+        const due = Math.round(amt * (1 + rate / 100));
+        app.room.loans.push({
+          id: Math.random().toString(36).slice(2, 8), lenderId: city.id, borrowerId: to.id,
+          principal: amt, totalDue: due, remainingDue: due, ticksLeft: ticks, paymentPerTick: Math.ceil(due / ticks),
+          defaulted: false, status: 'pending'
+        });
+        return true;
+      }
+
+      if (type === 'loan_resp') {
+        const l = app.room.loans.find(x => x.id === p.id && x.borrowerId === city.id && x.status === 'pending');
+        if (!l) return false;
+        if (p.acc && !app.room.banksClosed) {
+          const ln = app.room.cities.find(c => c.id === l.lenderId);
+          if (ln && ln.gold >= l.principal) {
+            ln.gold -= l.principal; city.gold += l.principal; l.status = 'active';
+            pushNews(app.room, `Банк: ${ln.name} выдал кредит ${l.principal} монет городу ${city.name}.`);
+            return true;
+          }
+        }
+        app.room.loans = app.room.loans.filter(x => x.id !== l.id);
+        return true;
+      }
+
+      if (type === 'treaty_propose') {
+        const to = app.room.cities.find(c => c.id === p.to);
+        if (!to || to.id === city.id) return false;
+        const ex = app.room.treaties.some(t => t.type === p.tt && ((t.cityA === city.id && t.cityB === to.id) || (t.cityB === city.id && t.cityA === to.id)));
+        if (ex) return false;
+        const t = { id: Math.random().toString(36).slice(2, 8), type: p.tt, cityA: city.id, cityB: to.id, status: to.isBot ? 'active' : 'pending' };
+        app.room.treaties.push(t);
+        if (to.isBot) pushNews(app.room, `${city.name} и ${to.name} заключили ${t.type === 'alliance' ? 'Военный союз' : 'Торговый пакт'}.`);
+        return true;
+      }
+
+      if (type === 'treaty_resp') {
+        const t = app.room.treaties.find(x => x.id === p.id && x.cityB === city.id && x.status === 'pending');
+        if (!t) return false;
+        if (p.acc) {
+          t.status = 'active';
+          const from = app.room.cities.find(c => c.id === t.cityA);
+          pushNews(app.room, `${from?.name} и ${city.name} заключили ${t.type === 'alliance' ? 'Военный союз' : 'Торговый пакт'}.`);
+        } else app.room.treaties = app.room.treaties.filter(x => x.id !== t.id);
+        return true;
+      }
+
+      if (type === 'war_declare') {
+        const to = app.room.cities.find(c => c.id === p.to);
+        const amt = Math.max(5, Math.min(city.army, Number(p.amt) || 10));
+        if (!to || to.id === city.id || city.army < amt || to.shieldUntil > now || city.shieldUntil > now) return false;
+        const broken = app.room.treaties.find(t => t.type === 'alliance' && t.status === 'active' && ((t.cityA === city.id && t.cityB === to.id) || (t.cityB === city.id && t.cityA === to.id)));
+        if (broken) {
+          app.room.treaties = app.room.treaties.filter(t => t.id !== broken.id);
+          city.treacheryUntil = now + TREACHERY_MS;
+          pushNews(app.room, `ВЕРОЛОМСТВО: ${city.name} предал союзника ${to.name}!`);
+        }
+        city.army -= amt;
+        app.room.campaigns.push({
+          id: Math.random().toString(36).slice(2, 8), targetId: to.id, initiatorId: city.id,
+          attackers: [{ cityId: city.id, army: amt }], defenders: [], ransomOffer: null,
+          startedAt: now, resolvesAt: now + CAMPAIGN_MS
+        });
+        pushNews(app.room, `ПОХОД: ${city.name} выступил против ${to.name}! Сбор 25 сек.`);
+        return true;
+      }
+
+      if (type === 'war_join') {
+        const cp = app.room.campaigns.find(c => c.id === p.id);
+        const amt = Math.max(5, Math.min(city.army, Number(p.amt) || 10));
+        if (!cp || city.army < amt || city.shieldUntil > now || cp.targetId === city.id) return false;
+        city.army -= amt;
+        const arr = p.side === 'atk' ? cp.attackers : cp.defenders;
+        const ex = arr.find(x => x.cityId === city.id);
+        if (ex) ex.army += amt; else arr.push({ cityId: city.id, army: amt });
+        const target = app.room.cities.find(c => c.id === cp.targetId);
+        pushNews(app.room, p.side === 'atk' ? `${city.name} присоединился к штурму ${target?.name}!` : `${city.name} отправил подмогу защитникам ${target?.name}!`);
+        return true;
+      }
+
+      if (type === 'ransom_offer') {
+        const cp = app.room.campaigns.find(c => c.id === p.id && c.targetId === city.id);
+        const amt = Math.min(city.gold, Number(p.amt) || 100);
+        if (!cp || amt < 20) return false;
+        cp.ransomOffer = { amount: amt, status: 'pending' };
+        return true;
+      }
+
+      if (type === 'ransom_accept') {
+        const cp = app.room.campaigns.find(c => c.id === p.id && c.initiatorId === city.id);
+        if (!cp || !cp.ransomOffer) return false;
+        const target = app.room.cities.find(c => c.id === cp.targetId);
+        if (target && target.gold >= cp.ransomOffer.amount) {
+          target.gold -= cp.ransomOffer.amount; city.gold += cp.ransomOffer.amount;
+          cp.attackers.forEach(a => { const c = app.room.cities.find(x => x.id === a.cityId); if (c) c.army += a.army; });
+          cp.defenders.forEach(d => { const c = app.room.cities.find(x => x.id === d.cityId); if (c) c.army += d.army; });
+          app.room.campaigns = app.room.campaigns.filter(c => c.id !== cp.id);
+          pushNews(app.room, `${target.name} откупился от похода за ${cp.ransomOffer.amount} монет.`);
+          return true;
+        }
+      }
+
+      if (type === 'uprising') {
+        if (!city.vassalOf) return false;
+        const lord = app.room.cities.find(c => c.id === city.vassalOf);
+        if (city.army >= (lord ? lord.army * 0.7 : 20)) {
+          city.vassalOf = null;
+          pushNews(app.room, `ВОССТАНИЕ: ${city.name} сбросил вассалитет ${lord?.name}!`);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 11. STUDENT CLIENT CONNECTION
+    // =========================================================================
+    function connectStudent(rawCode, chIdx = 0) {
+      const code = String(rawCode || '').replace(/\D/g, '').slice(0, 4);
+      if (code.length !== 4) { toast('Введите 4-значный код комнаты', 'error'); return; }
+      app.student.roomCode = code;
+      app.student.chIdx = Number(chIdx) || 0;
+      sessionStorage.setItem('gvs4_room', code);
+      sessionStorage.setItem('gvs4_ch', String(app.student.chIdx));
+      app.view = 'student_entry';
+      render();
+
+      net.onStatus = () => updateNetBadge();
+      net.onState = (room) => {
+        app.student.room = room;
+        const mine = room.cities.find(c => c.ownerId === app.student.playerId);
+        if (mine) {
+          app.student.cityId = mine.id;
+          sessionStorage.setItem('gvs4_cid', mine.id);
+          if (room.status !== 'lobby') app.view = 'student_play';
+        }
+        render();
+      };
+      net.connect('client', code, app.student.chIdx);
+    }
+
+    function sendAction(isSim, type, p = {}, overrideCid = null) {
+      const ctx = isSim ? app.sim : app.student;
+      const act = { type, playerId: ctx.playerId, cityId: overrideCid || ctx.cityId, p };
+      if (isSim) { if (handleAction(act)) broadcastState(); }
+      else net.sendAction(act);
+    }
+
+    // =========================================================================
+    // 12. AAA ILLUMINATED PARCHMENT ATLAS CANVAS ENGINE (60 FPS, HIDPI)
+    // =========================================================================
+    const atlas = {
+      canvas: null, ctx: null, bg: null, raf: null,
+      scale: 1, ox: 0, oy: 0, hovered: null,
+
+      mount(el) {
+        this.unmount();
+        this.canvas = el; this.ctx = el.getContext('2d');
+        this.buildParchmentAtlas();
+        this.resize();
+        window.addEventListener('resize', this._onResize);
+        el.addEventListener('mousemove', this._onMove);
+        el.addEventListener('click', this._onClick);
+        this.loop();
+      },
+
+      unmount() {
+        if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+        window.removeEventListener('resize', this._onResize);
+        if (this.canvas) {
+          this.canvas.removeEventListener('mousemove', this._onMove);
+          this.canvas.removeEventListener('click', this._onClick);
+        }
+        this.canvas = null;
+      },
+
+      _onResize: () => atlas.resize(),
+      resize() {
+        if (!this.canvas || !this.canvas.parentElement) return;
+        const r = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(300, Math.floor(r.width * dpr));
+        this.canvas.height = Math.max(200, Math.floor(r.height * dpr));
+        this.canvas.style.width = r.width + 'px';
+        this.canvas.style.height = r.height + 'px';
+        this.scale = Math.min(this.canvas.width / 1000, this.canvas.height / 600);
+        this.ox = (this.canvas.width - 1000 * this.scale) / 2;
+        this.oy = (this.canvas.height - 600 * this.scale) / 2;
+      },
+
+      toMap(cx, cy) {
+        const r = this.canvas.getBoundingClientRect();
+        const dpr = this.canvas.width / r.width;
+        return { x: ((cx - r.left) * dpr - this.ox) / this.scale, y: ((cy - r.top) * dpr - this.oy) / this.scale };
+      },
+
+      _onMove: (e) => {
+        if (!app.room || !atlas.canvas) return;
+        const pt = atlas.toMap(e.clientX, e.clientY);
+        let hit = null;
+        for (const c of app.room.cities) { if (Math.hypot(c.x - pt.x, c.y - pt.y) <= 22) { hit = c.id; break; } }
+        atlas.hovered = hit;
+        atlas.canvas.style.cursor = hit ? 'pointer' : 'default';
+      },
+
+      _onClick: (e) => {
+        if (!app.room) return;
+        const pt = atlas.toMap(e.clientX, e.clientY);
+        for (const c of app.room.cities) { if (Math.hypot(c.x - pt.x, c.y - pt.y) <= 24) { openCityDossier(c); break; } }
+      },
+
+      buildParchmentAtlas() {
+        const off = document.createElement('canvas');
+        off.width = 2000; off.height = 1200;
+        const g = off.getContext('2d');
+        g.scale(2, 2);
+
+        // 1. Warm Illuminated Vellum Parchment Base
+        const rad = g.createRadialGradient(500, 300, 50, 500, 300, 640);
+        rad.addColorStop(0, '#e5d4b1');
+        rad.addColorStop(0.58, '#d4bc8e');
+        rad.addColorStop(0.88, '#b69866');
+        rad.addColorStop(1, '#8d7044');
+        g.fillStyle = rad;
+        g.fillRect(0, 0, 1000, 600);
+
+        // 2. Subtle Vellum Grain Texture
+        g.fillStyle = 'rgba(72, 48, 22, 0.032)';
+        for (let i = 0; i < 1400; i++) {
+          const rx = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const ry = (Math.sin(i * 78.233) * 43758.5453) % 1;
+          g.fillRect(Math.abs(rx) * 1000, Math.abs(ry) * 600, 2, 2);
+        }
+
+        // 3. Biome Washes (Fertile green river basins, Kyzylkum sand, Steppe ochre)
+        const wash = (x, y, r, col) => {
+          const gr = g.createRadialGradient(x, y, 8, x, y, r);
+          gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        };
+        wash(465, 430, 145, 'rgba(92, 138, 82, 0.22)');   // Syr Darya fertile basin
+        wash(760, 390, 145, 'rgba(78, 134, 96, 0.24)');   // Semirechye valleys
+        wash(310, 480, 130, 'rgba(196, 145, 72, 0.24)');  // Kyzylkum desert tint
+        wash(540, 210, 175, 'rgba(168, 132, 74, 0.16)');  // Central steppe plateau
+
+        // 4. Antique Latitude/Longitude Graticule
+        g.strokeStyle = 'rgba(78, 56, 30, 0.14)';
+        g.lineWidth = 0.7;
+        for (let x = 100; x < 1000; x += 100) { g.beginPath(); g.moveTo(18, 0); g.moveTo(x, 18); g.lineTo(x, 582); g.stroke(); }
+        for (let y = 100; y < 600; y += 100) { g.beginPath(); g.moveTo(18, y); g.lineTo(982, y); g.stroke(); }
+
+        // 5. Deep Teal-Sapphire Seas with Concentric Vintage Coastal Ripples
+        const drawSea = (pathFn) => {
+          g.save();
+          g.beginPath(); pathFn(g);
+          g.fillStyle = '#2a5a6e'; g.fill();
+          g.strokeStyle = '#1b3e4e'; g.lineWidth = 1.6; g.stroke();
+          // Outer coastal ripples
+          g.strokeStyle = 'rgba(42, 90, 110, 0.28)'; g.lineWidth = 3.5; g.stroke();
+          g.strokeStyle = 'rgba(42, 90, 110, 0.13)'; g.lineWidth = 8; g.stroke();
+          g.restore();
+        };
+        // Caspian Sea
+        drawSea(c => {
+          c.moveTo(18, 285); c.bezierCurveTo(64, 308, 76, 385, 58, 468);
+          c.bezierCurveTo(46, 520, 68, 560, 45, 582); c.lineTo(18, 582); c.closePath();
+        });
+        // Aral Sea
+        drawSea(c => {
+          c.moveTo(225, 365); c.bezierCurveTo(255, 348, 285, 365, 280, 400);
+          c.bezierCurveTo(272, 430, 232, 432, 218, 405); c.bezierCurveTo(210, 385, 212, 372, 225, 365);
+        });
+        // Lake Balkhash
+        drawSea(c => {
+          c.moveTo(725, 275); c.bezierCurveTo(775, 250, 845, 252, 875, 278);
+          c.bezierCurveTo(855, 296, 780, 304, 725, 275);
+        });
+
+        // 6. Rivers (Ural/Zhaiyk, Syr Darya, Ili, Irtysh, Chu)
+        const drawRiver = (fn, w = 2.4) => {
+          g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+          g.strokeStyle = 'rgba(42, 90, 110, 0.25)'; g.lineWidth = w * 2.4; g.beginPath(); fn(g); g.stroke();
+          g.strokeStyle = '#2e6a82'; g.lineWidth = w; g.beginPath(); fn(g); g.stroke();
+          g.restore();
+        };
+        drawRiver(c => { c.moveTo(118, 25); c.bezierCurveTo(132, 135, 122, 230, 108, 312); c.quadraticCurveTo(95, 358, 65, 388); }, 2.1);
+        drawRiver(c => { c.moveTo(275, 378); c.bezierCurveTo(360, 385, 445, 425, 505, 465); c.bezierCurveTo(565, 505, 635, 538, 705, 570); }, 2.7);
+        drawRiver(c => { c.moveTo(815, 288); c.bezierCurveTo(835, 335, 865, 355, 935, 370); }, 2.0);
+        drawRiver(c => { c.moveTo(610, 380); c.bezierCurveTo(680, 410, 740, 425, 795, 445); }, 1.7);
+        drawRiver(c => { c.moveTo(750, 25); c.bezierCurveTo(780, 90, 835, 145, 920, 200); }, 1.9);
+
+        // 7. Hand-Inked Shaded Cartographic Mountain Ridges (Tian Shan, Altai, Karatau)
+        const drawMountainChain = (pts) => {
+          pts.forEach(([x, y, s]) => {
+            g.save(); g.translate(x, y); g.scale(s, s);
+            // Soft shadow wash on east side
+            g.fillStyle = 'rgba(66, 46, 26, 0.34)';
+            g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(9, -4, 21, 10); g.lineTo(2, 9); g.closePath(); g.fill();
+            // Lit parchment west slope
+            g.fillStyle = 'rgba(242, 228, 198, 0.55)';
+            g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(-9, -4, -21, 10); g.lineTo(2, 9); g.closePath(); g.fill();
+            // Hand-inked ridge & hachure lines
+            g.strokeStyle = 'rgba(58, 39, 20, 0.65)'; g.lineWidth = 1.05;
+            g.beginPath(); g.moveTo(-21, 10); g.quadraticCurveTo(-8, -5, 0, -18); g.quadraticCurveTo(8, -5, 21, 10); g.stroke();
+            g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(3, -3, 2, 9); g.stroke();
+            g.strokeStyle = 'rgba(58, 39, 20, 0.38)'; g.lineWidth = 0.7;
+            g.beginPath(); g.moveTo(3, -8); g.lineTo(10, 4); g.moveTo(5, -2); g.lineTo(14, 7); g.stroke();
+            g.restore();
+          });
+        };
+        drawMountainChain([
+          [690,552,1.1],[728,536,1.35],[768,548,1.2],[808,524,1.4],[852,504,1.3],
+          [890,464,1.25],[922,418,1.4],[948,380,1.2],[935,322,1.15],[906,258,1.05],[942,216,1.25],
+          [555,445,0.75],[585,468,0.8]
+        ]);
+
+        // 8. Stitched Golden-Ink Silk Road Paths
+        const cmap = Object.fromEntries(ALL_CITIES.map(c => [c.id, c]));
+        g.save();
+        g.strokeStyle = 'rgba(115, 76, 22, 0.52)';
+        g.lineWidth = 1.6;
+        g.setLineDash([5, 4]);
+        SILK_ROADS.forEach(([aId, bId]) => {
+          const a = cmap[aId], b = cmap[bId]; if (!a || !b) return;
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 14;
+          g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(mx, my, b.x, b.y); g.stroke();
+        });
+        g.restore();
+
+        // 9. Antique Region Labels
+        g.save();
+        g.font = 'italic 700 13px "Cormorant Garamond", Georgia, serif';
+        g.textAlign = 'center';
+        g.fillStyle = 'rgba(72, 48, 22, 0.52)';
+        [
+          ['ЗАПАД И ПРИАРАЛЬЕ', 165, 215],
+          ['ЦЕНТРАЛЬНАЯ СТЕПЬ', 535, 102],
+          ['ДОЛИНА СЫРДАРЬИ', 435, 515],
+          ['СЕМИРЕЧЬЕ', 745, 332],
+          ['ПРЕДГОРЬЯ И РУДНИКИ', 795, 570]
+        ].forEach(([t, x, y]) => g.fillText(t, x, y));
+        g.restore();
+
+        // 10. Ornate 16-Point Compass Rose (Top-Left)
+        g.save();
+        g.translate(76, 76);
+        g.strokeStyle = 'rgba(72, 48, 22, 0.45)'; g.lineWidth = 1;
+        g.beginPath(); g.arc(0, 0, 27, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.stroke();
+        for (let i = 0; i < 8; i++) {
+          g.rotate(Math.PI / 4);
+          const len = i % 2 === 0 ? 25 : 16;
+          g.fillStyle = i === 0 ? '#8c2323' : 'rgba(72, 48, 22, 0.65)';
+          g.beginPath(); g.moveTo(0, -len); g.lineTo(4, -4); g.lineTo(0, 0); g.closePath(); g.fill();
+          g.fillStyle = 'rgba(240, 224, 188, 0.8)';
+          g.beginPath(); g.moveTo(0, -len); g.lineTo(-4, -4); g.lineTo(0, 0); g.closePath(); g.fill();
+        }
+        g.font = '700 10px "Cormorant Garamond", serif'; g.fillStyle = '#5c3c1a'; g.textAlign = 'center';
+        g.fillText('N', 0, -31);
+        g.restore();
+
+        // 11. Decorative Antique Double Border + Turkic Corner Motifs
+        g.strokeStyle = '#5a3e1d'; g.lineWidth = 2.4; g.strokeRect(10, 10, 980, 580);
+        g.strokeStyle = '#8b6532'; g.lineWidth = 1; g.strokeRect(16, 16, 968, 568);
+        [[16,16,1,1],[984,16,-1,1],[16,584,1,-1],[984,584,-1,-1]].forEach(([x,y,sx,sy]) => {
+          g.save(); g.translate(x, y); g.scale(sx, sy);
+          g.strokeStyle = '#5a3e1d'; g.lineWidth = 1.4;
+          g.strokeRect(0, 0, 16, 16); g.strokeRect(4, 4, 8, 8);
+          g.restore();
+        });
+
+        this.bg = off;
+      },
+
+      loop() {
+        this.drawFrame();
+        this.raf = requestAnimationFrame(() => this.loop());
+      },
+
+      drawFrame() {
+        if (!this.ctx || !this.canvas || !app.room) return;
+        const ctx = this.ctx, now = Date.now();
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        ctx.save();
+        ctx.translate(this.ox, this.oy);
+        ctx.scale(this.scale, this.scale);
+
+        if (this.bg) ctx.drawImage(this.bg, 0, 0, 1000, 600);
+        const cmap = Object.fromEntries(app.room.cities.map(c => [c.id, c]));
+
+        // 1. Shimmering Cyan Migration Streams
+        (app.room.migrations || []).forEach(m => {
+          const a = cmap[m.fromId], b = cmap[m.toId]; if (!a || !b) return;
+          const p = Math.max(0, Math.min(1, (now - m.startedAt) / (m.arrivesAt - m.startedAt)));
+          for (let k = 0; k < 3; k++) {
+            const pk = Math.max(0, Math.min(1, p - k * 0.055));
+            const x = a.x + (b.x - a.x) * pk, y = a.y + (b.y - a.y) * pk - Math.sin(pk * Math.PI) * 18;
+            ctx.fillStyle = `rgba(14, 165, 233, ${0.95 - k * 0.25})`;
+            ctx.beginPath(); ctx.arc(x, y, 3.6 - k * 0.7, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // 2. Glowing Golden Caravan Comets
+        (app.room.caravans || []).forEach(car => {
+          const a = cmap[car.fromId], b = cmap[car.toId]; if (!a || !b) return;
+          const p = Math.max(0, Math.min(1, (now - car.startedAt) / (car.arrivesAt - car.startedAt)));
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 22;
+          const pt = t => ({
+            x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x,
+            y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y
+          });
+          for (let i = 1; i <= 6; i++) {
+            const q = pt(Math.max(0, p - i * 0.02));
+            ctx.fillStyle = `rgba(217, 119, 6, ${0.65 - i * 0.09})`;
+            ctx.beginPath(); ctx.arc(q.x, q.y, 4.2 - i * 0.45, 0, Math.PI * 2); ctx.fill();
+          }
+          const h = pt(p);
+          ctx.save();
+          ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10;
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(h.x, h.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+
+        // 3. Pulsing Crimson Coalition War Arrows + 25s Rally Ring
+        (app.room.campaigns || []).forEach(cp => {
+          const target = cmap[cp.targetId]; if (!target) return;
+          const sec = Math.max(0, Math.ceil((cp.resolvesAt - now) / 1000));
+          const prog = Math.max(0, Math.min(1, (cp.resolvesAt - now) / CAMPAIGN_MS));
+          const pulse = 0.5 + 0.5 * Math.sin(now / 210);
+
+          // Rally ring around target
+          ctx.save();
+          ctx.strokeStyle = `rgba(220, 38, 38, ${0.6 + pulse * 0.4})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(target.x, target.y, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+          ctx.stroke();
+          ctx.restore();
+
+          cp.attackers.forEach(a => {
+            const from = cmap[a.cityId]; if (!from) return;
+            const mx = (from.x + target.x) / 2, my = (from.y + target.y) / 2 - 26;
+            ctx.save();
+            ctx.strokeStyle = `rgba(185, 28, 28, ${0.65 + pulse * 0.35})`;
+            ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.lineDashOffset = -(now / 35);
+            ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.quadraticCurveTo(mx, my, target.x, target.y); ctx.stroke();
+            ctx.restore();
+
+            const bx = 0.25 * from.x + 0.5 * mx + 0.25 * target.x;
+            const by = 0.25 * from.y + 0.5 * my + 0.25 * target.y;
+            ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = '700 9px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`${sec}с`, bx, by + 3.2);
+          });
+        });
+
+        // 4. Battle Clash Rings
+        app.clashRings = app.clashRings.filter(r => now - r.born < 1600);
+        app.clashRings.forEach(r => {
+          const p = (now - r.born) / 1600;
+          ctx.save();
+          ctx.strokeStyle = r.won ? `rgba(220, 38, 38, ${1 - p})` : `rgba(42, 183, 169, ${1 - p})`;
+          ctx.lineWidth = 4 * (1 - p);
+          ctx.beginPath(); ctx.arc(r.x, r.y, 12 + p * 36, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        });
+
+        // 5. Evolving 5-Tier City Silhouettes & Nameplates
+        app.room.cities.forEach(c => {
+          const z = ZONES[c.zoneId];
+          const lvls = c.buildings.farms + c.buildings.mines + c.buildings.workshops + c.buildings.market + c.buildings.walls + c.buildings.barracks + c.buildings.madrasa;
+          const tier = Math.min(5, Math.max(1, Math.floor((lvls - 4) / 5) + 1));
+          const r = 9 + tier * 1.9;
+          const isHov = this.hovered === c.id;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+
+          // Azure Recovery Shield Dome
+          if (c.shieldUntil > now) {
+            const sp = 0.45 + 0.35 * Math.sin(now / 340);
+            ctx.fillStyle = `rgba(56, 189, 248, ${sp * 0.26})`;
+            ctx.strokeStyle = `rgba(14, 165, 233, ${sp + 0.25})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, r + 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+
+          // Tier 4-5 Golden Imperial Aura
+          if (tier >= 4 || isHov) {
+            const aura = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r + 13);
+            aura.addColorStop(0, isHov ? 'rgba(234,179,8,0.55)' : 'rgba(201,151,51,0.38)');
+            aura.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, 0, r + 13, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Drop shadow
+          ctx.fillStyle = 'rgba(30, 18, 8, 0.38)';
+          ctx.beginPath(); ctx.ellipse(0, r * 0.7, r * 1.05, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Concentric Fortress Walls
+          if (c.buildings.walls > 0) {
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.6 + c.buildings.walls * 0.35;
+            if (c.buildings.walls < 3) ctx.setLineDash([4, 2.5]);
+            ctx.beginPath(); ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // City Citadel Base
+          ctx.fillStyle = '#1c1611';
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = isHov ? 3 : 2.2;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Architectural Silhouette (Turquoise / Gold Dome for higher tiers)
+          if (c.buildings.madrasa >= 2 || tier >= 3) {
+            ctx.fillStyle = tier >= 5 ? '#f3d078' : '#2ab7a9';
+            ctx.beginPath(); ctx.arc(0, -r * 0.35, 3.3, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Population inside citadel
+          ctx.fillStyle = '#faf5eb';
+          ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(c.population), 0, 3.2);
+
+          // Crisp Dark Nameplate Pill
+          const pw = 80;
+          ctx.fillStyle = 'rgba(18, 14, 10, 0.90)';
+          ctx.strokeStyle = isHov ? '#f3d078' : 'rgba(214, 174, 84, 0.5)';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.roundRect(-pw / 2, r + 4.5, pw, 23, 5); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#faf5eb';
+          ctx.font = '700 8.8px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(c.name, 0, r + 14.5);
+
+          ctx.fillStyle = '#c9bba4';
+          ctx.font = '500 7.4px "Plus Jakarta Sans", sans-serif';
+          const shortOwner = (c.ownerName || 'Свободен').slice(0, 11);
+          ctx.fillText(`${shortOwner} · ${c.army}в`, 0, r + 23.8);
+
+          ctx.restore();
+        });
+
+        // 6. Floating +Coin Popups
+        app.floatingPopups = app.floatingPopups.filter(f => now - f.born < 2200);
+        app.floatingPopups.forEach(f => {
+          const p = (now - f.born) / 2200;
+          ctx.save();
+          ctx.globalAlpha = 1 - p;
+          ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#140f0a'; ctx.fillText(f.text, f.x + 1, f.y - p * 26 + 1);
+          ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - p * 26);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+    };
+
+    function openCityDossier(c) {
+      const sc = calcPowerScore(c, app.room);
+      openModal(`${c.name} — ${c.zoneName}`, `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs bg-[#14100c] p-3 rounded-xl border border-[#d6ae54]/25">
+            <div>Правитель: <strong class="text-white">${c.ownerName || 'Свободен'}</strong></div>
+            <div>Очки Мощи: <strong class="text-[#e6c167] text-sm">${sc.total}</strong></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="glass-subtle p-2.5 rounded-xl"><div class="text-[11px] text-[#a89b87]">Казна</div><div class="font-bold text-[#e6c167] mt-0.5">${SVG.dinar} ${c.gold}</div></div>
+            <div class="glass-subtle p-2.5 rounded-xl"><div class="text-[11px] text-[#a89b87]">Еда</div><div class="font-bold text-emerald-400 mt-0.5">${SVG.wheat} ${c.food}</div></div>
+            <div class="glass-subtle p-2.5 rounded-xl"><div class="text-[11px] text-[#a89b87]">Материалы</div><div class="font-bold text-sky-400 mt-0.5">${SVG.anvil} ${c.materials}</div></div>
+            <div class="glass-subtle p-2.5 rounded-xl"><div class="text-[11px] text-[#a89b87]">Товары</div><div class="font-bold text-purple-300 mt-0.5">${SVG.silk} ${c.goods}</div></div>
+            <div class="glass-subtle p-2.5 rounded-xl"><div class="text-[11px] text-[#a89b87]">Жители</div><div class="font-bold text-white mt-0.5">${SVG.people} ${c.population}</div></div>
+            <div class="glass-subtle p-2.5 rounded-xl"><div class="text-[11px] text-[#a89b87]">Армия</div><div class="font-bold text-rose-400 mt-0.5">${SVG.sabers} ${c.army}</div></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            ${BUILDINGS.map(b => `
+              <div class="bg-[#14100c] px-3 py-2 rounded-lg border border-[#d6ae54]/15 flex items-center justify-between">
+                <span class="flex items-center gap-1.5 truncate">${b.icon} ${b.name}</span>
+                <span class="font-bold text-[#e6c167] shrink-0">Ур.${c.buildings[b.key]}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 13. VIEWS & RENDERERS
+    // =========================================================================
+    function updateNetBadge() {
+      const el = document.getElementById('net-status-badge');
+      if (!el) return;
+      const ch = CHANNELS[net.chIdx] || CHANNELS[0];
+      if (net.status === 'online') {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#2ab7a9] animate-pulse"></span><span>${ch.short} · ${net.pingMs}мс</span>`;
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2ab7a9]/15 border border-[#2ab7a9]/45 text-[#7de8dc] text-[11px] font-semibold';
+      } else if (net.status === 'connecting') {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#e6c167] animate-ping"></span><span>Подключение (${ch.short})...</span>`;
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e6c167]/15 border border-[#e6c167]/45 text-[#f3d078] text-[11px] font-semibold';
+      } else {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Нет связи</span>`;
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/45 text-rose-300 text-[11px] font-semibold';
+      }
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+      if (app.view !== 'teacher_board') atlas.unmount();
+
+      if (app.view === 'landing') {
+        root.innerHTML = viewLanding(); bindLanding();
+      } else if (app.view === 'teacher_lobby') {
+        root.innerHTML = viewTeacherLobby(); bindTeacherLobby(); updateNetBadge();
+      } else if (app.view === 'teacher_board') {
+        if (app.room?.status === 'ended') {
+          atlas.unmount(); root.innerHTML = viewEndScreen(app.room, null, true); bindEndScreen();
+        } else {
+          root.innerHTML = viewTeacherBoard(); bindTeacherBoard(); updateNetBadge(); updateBoardHUD();
+          const cv = document.getElementById('atlas-canvas'); if (cv) atlas.mount(cv);
+        }
+      } else if (app.view === 'student_entry') {
+        root.innerHTML = viewStudentEntry(false); bindStudentEntry(document, false); updateNetBadge();
+      } else if (app.view === 'student_play') {
+        if (app.student.room?.status === 'ended') {
+          root.innerHTML = viewEndScreen(app.student.room, app.student.cityId, false); bindEndScreen();
+        } else {
+          root.innerHTML = viewStudentPlay(app.student.room, app.student, false); bindStudentPlay(document, false);
+        }
+      }
+    }
+
+    function viewLanding() {
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-5 sm:p-8 bg-[radial-gradient(ellipse_at_top,_rgba(201,151,51,0.16),_#0e0c0a_65%)]">
+          <div class="max-w-4xl w-full text-center mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#e6c167]/10 border border-[#d6ae54]/35 text-[#e6c167] text-xs font-bold tracking-widest uppercase mb-4">
+              ${SVG.crown} <span>Золотой век Великой Степи</span>
+            </div>
+            <h1 class="font-imperial text-5xl sm:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-[#fff3d1] via-[#e6c167] to-[#a67824] tracking-tight mb-3">
+              Города Великой Степи
+            </h1>
+            <p class="text-[#b6a893] text-sm sm:text-base max-w-2xl mx-auto">
+              Интерактивная стратегия для урока: живой атлас на доске и 18–25 учеников со смартфонов по QR-коду без регистраций.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full">
+            <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-widest text-[#e6c167] mb-1">Интерактивная доска</div>
+                <h2 class="font-imperial text-3xl font-bold text-white mb-4">Создать игру (Учитель)</h2>
+                <div class="space-y-4 bg-[#0e0c0a]/65 p-4 rounded-xl border border-[#d6ae54]/20 mb-6">
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span class="text-[#d6c9b4]">Количество городов:</span>
+                      <span id="lbl-city-cnt" class="text-[#e6c167] font-bold text-sm">${app.cityCount}</span>
+                    </div>
+                    <input id="rng-city-cnt" type="range" min="18" max="25" value="${app.cityCount}" class="w-full accent-[#e6c167] cursor-pointer" />
+                  </div>
+                  <label class="flex items-center gap-2.5 text-xs text-[#d6c9b4] cursor-pointer">
+                    <input id="chk-bots" type="checkbox" ${app.fillBots ? 'checked' : ''} class="w-4 h-4 accent-[#e6c167] rounded" />
+                    <span>Заполнить свободные города ИИ-ботами</span>
+                  </label>
+                </div>
+              </div>
+              <button id="btn-create-game" class="btn-gold w-full py-3.5 rounded-xl font-bold text-sm uppercase tracking-wider">
+                Создать игру
+              </button>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-widest text-[#2ab7a9] mb-1">Телефон ученика</div>
+                <h2 class="font-imperial text-3xl font-bold text-white mb-4">Войти по коду</h2>
+                <div class="space-y-3 mb-6">
+                  <div>
+                    <label class="block text-xs text-[#a89b87] mb-1">4-значный код с доски</label>
+                    <input id="inp-stu-code" type="text" inputmode="numeric" maxlength="4" value="${app.student.roomCode}" placeholder="4829"
+                      class="w-full px-4 py-3 rounded-xl bg-[#0e0c0a]/80 border border-[#d6ae54]/30 text-center text-2xl font-mono font-bold tracking-[0.25em] text-[#e6c167] focus:outline-none focus:border-[#2ab7a9]" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-[#a89b87] mb-1">Ваше имя</label>
+                    <input id="inp-stu-name" type="text" value="${app.student.playerName}" placeholder="Например: Алина"
+                      class="w-full px-4 py-2.5 rounded-xl bg-[#0e0c0a]/80 border border-[#3a3026] text-white text-sm focus:outline-none focus:border-[#2ab7a9]" />
+                  </div>
+                </div>
+              </div>
+              <button id="btn-join-game" class="w-full py-3.5 rounded-xl bg-[#2ab7a9] hover:bg-[#35cbbd] text-[#0e0c0a] font-bold text-sm uppercase tracking-wider transition shadow-lg">
+                Войти в комнату
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindLanding() {
+      document.getElementById('rng-city-cnt')?.addEventListener('input', e => {
+        app.cityCount = Number(e.target.value);
+        document.getElementById('lbl-city-cnt').textContent = app.cityCount;
+      });
+      document.getElementById('chk-bots')?.addEventListener('change', e => { app.fillBots = e.target.checked; });
+      document.getElementById('btn-create-game')?.addEventListener('click', createTeacherRoom);
+      document.getElementById('btn-join-game')?.addEventListener('click', () => {
+        const name = (document.getElementById('inp-stu-name')?.value || '').trim();
+        if (name) { app.student.playerName = name; sessionStorage.setItem('gvs4_pname', name); }
+        connectStudent(document.getElementById('inp-stu-code')?.value, 0);
+      });
+    }
+
+    function viewTeacherLobby() {
+      if (!app.room) {
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <div class="w-12 h-12 border-4 border-[#e6c167] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div class="font-imperial text-2xl font-bold text-[#e6c167]">Подбор быстрого канала связи...</div>
+            <p class="text-xs text-[#a89b87] mt-1">Проверка порта 443 (Eclipse → EMQX → HiveMQ → HTTPS)</p>
+          </div>
+        `;
+      }
+      const r = app.room;
+      const joined = r.cities.filter(c => c.ownerId && !c.isBot);
+      const joinUrl = getJoinUrl(r.roomCode, net.chIdx);
+      const inPreview = isPreviewEnv();
+      const savedUrl = localStorage.getItem('gvs4_pub_url') || '';
+
+      return `
+        <div class="flex-1 flex flex-col p-4 sm:p-6 max-w-7xl mx-auto w-full gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-3">
+                <h1 class="font-imperial text-3xl sm:text-4xl font-bold text-[#e6c167]">Лобби урока</h1>
+                <span id="net-status-badge"></span>
+              </div>
+              <p class="text-xs text-[#a89b87] mt-0.5">Ученики сканируют QR-код с доски и сразу выбирают город — без регистраций</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-open-sim" class="btn-bronze px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 text-[#e6c167]">
+                ${SVG.phone} <span>Тест-телефон</span>
+              </button>
+              <button id="btn-start-match" class="btn-gold px-6 py-2.5 rounded-xl text-sm font-bold uppercase tracking-wider">
+                Начать игру
+              </button>
+            </div>
+          </div>
+
+          ${inPreview ? `
+            <details class="bg-[#e6c167]/10 border border-[#d6ae54]/40 rounded-xl p-3 text-xs text-[#f3e5c8]">
+              <summary class="cursor-pointer font-semibold text-[#e6c167]">Режим предпросмотра (Preview) — для реального класса загрузите этот HTML на любой HTTPS-хостинг</summary>
+              <div class="mt-2 flex flex-col sm:flex-row gap-2 sm:items-center">
+                <span class="text-[#c9bba4]">Если файл уже загружен, вставьте его HTTPS-адрес для QR-кода:</span>
+                <input id="inp-pub-url" type="url" value="${savedUrl}" placeholder="https://example.github.io/steppe/"
+                  class="px-3 py-1.5 rounded-lg bg-[#0e0c0a] border border-[#d6ae54]/40 text-xs text-white flex-1 max-w-sm focus:outline-none" />
+              </div>
+            </details>
+          ` : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1">
+            <div class="glass-panel rounded-2xl p-6 flex flex-col items-center text-center justify-between">
+              <div class="w-full flex flex-col items-center">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-[#a89b87] font-semibold">Код комнаты</span>
+                <div class="text-5xl font-mono font-bold text-[#e6c167] tracking-[0.18em] my-2">${r.roomCode}</div>
+
+                <div id="lobby-qr-box" class="w-56 h-56 bg-white p-3 rounded-2xl shadow-2xl my-3 flex items-center justify-center qr-container">
+                  ${joinUrl ? QRGen.toSvg(joinUrl) : `<div class="text-xs text-[#261f18] p-4 font-semibold">Загрузите файл на HTTPS-хостинг — здесь появится QR-код для телефонов</div>`}
+                </div>
+
+                <button id="btn-copy-join" class="btn-bronze w-full py-2.5 rounded-xl text-xs font-semibold text-[#e6c167] mt-1">
+                  Скопировать ссылку входа
+                </button>
+              </div>
+
+              <div class="w-full mt-5 pt-4 border-t border-[#d6ae54]/20 text-left">
+                <div class="text-[11px] text-[#a89b87] font-semibold mb-2">Канал связи (авто-выбор):</div>
+                <div class="grid grid-cols-4 gap-1">
+                  ${CHANNELS.map(ch => `
+                    <button class="btn-ch py-1.5 rounded-lg text-[10px] font-bold border transition ${
+                      net.chIdx === ch.id ? 'bg-[#e6c167]/20 border-[#e6c167] text-[#e6c167]' : 'bg-[#14100c] border-[#332920] text-[#9b8d7a] hover:text-white'
+                    }" data-ch="${ch.id}">${ch.short}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 glass-panel rounded-2xl p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-[#e6c167]">Города Степи (${joined.length} / ${r.cities.length} занято)</h3>
+                <span class="text-xs text-[#a89b87]">ИИ-боты: ${app.fillBots ? 'Вкл' : 'Выкл'}</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 overflow-y-auto max-h-[60vh] pr-1">
+                ${r.cities.map(c => {
+                  const z = ZONES[c.zoneId];
+                  const taken = !!c.ownerId;
+                  return `
+                    <div class="p-3 rounded-xl border transition ${taken ? 'bg-[#102623] border-[#2ab7a9]/60' : 'bg-[#14100c]/75 border-[#2c241c]'}">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-bold text-sm text-white truncate">${c.name}</span>
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${z.color}"></span>
+                      </div>
+                      <div class="text-[10px] text-[#a89b87] truncate mt-0.5">${z.name}</div>
+                      <div class="mt-2 flex items-center justify-between gap-1">
+                        <span class="text-xs font-semibold truncate ${taken ? 'text-[#7de8dc]' : 'text-[#6c5f4e]'}">
+                          ${taken ? c.ownerName : 'Свободен'}
+                        </span>
+                        ${taken ? `<button class="btn-kick text-xs text-rose-400 hover:text-rose-300 px-1" data-cid="${c.id}">&times;</button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindTeacherLobby() {
+      document.getElementById('btn-open-sim')?.addEventListener('click', openSimulator);
+      document.getElementById('btn-copy-join')?.addEventListener('click', () => copyText(getJoinUrl(app.room.roomCode, net.chIdx)));
+      document.getElementById('inp-pub-url')?.addEventListener('input', e => {
+        localStorage.setItem('gvs4_pub_url', e.target.value.trim());
+        const box = document.getElementById('lobby-qr-box');
+        const u = getJoinUrl(app.room.roomCode, net.chIdx);
+        if (box) box.innerHTML = u ? QRGen.toSvg(u) : '';
+      });
+      document.querySelectorAll('.btn-ch').forEach(b => b.addEventListener('click', () => switchTeacherChannel(Number(b.getAttribute('data-ch')))));
+      document.querySelectorAll('.btn-kick').forEach(b => b.addEventListener('click', () => {
+        const c = app.room.cities.find(x => x.id === b.getAttribute('data-cid'));
+        if (c) { c.ownerId = null; c.ownerName = ''; c.isBot = false; broadcastState(); }
+      }));
+      document.getElementById('btn-start-match')?.addEventListener('click', () => {
+        if (app.fillBots) {
+          let bi = 0;
+          app.room.cities.forEach(c => {
+            if (!c.ownerId) { c.ownerId = 'BOT_' + c.id; c.ownerName = BOT_NAMES[bi++ % BOT_NAMES.length]; c.isBot = true; }
+          });
+        }
+        app.room.status = 'playing';
+        app.room.lastTickAt = Date.now();
+        pushNews(app.room, 'ИГРА НАЧАЛАСЬ! Караваны выходят на Великий Шёлковый путь.');
+        app.view = 'teacher_board';
+        render();
+        broadcastState();
+      });
+    }
+
+    function viewTeacherBoard() {
+      const r = app.room;
+      return `
+        <div class="h-screen flex flex-col overflow-hidden bg-[#0e0c0a]">
+          <header class="bg-[#17130f] border-b border-[#d6ae54]/30 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+            <div class="flex items-center gap-4">
+              <div>
+                <div class="font-imperial text-xl font-bold text-[#e6c167] leading-none">Города Великой Степи</div>
+                <div class="flex items-center gap-2 mt-1 text-[11px] text-[#a89b87]">
+                  <span>Код <strong class="font-mono text-white">${r.roomCode}</strong></span>
+                  <span>·</span>
+                  <span>Месяц <strong id="hud-month" class="text-[#e6c167]">${r.month}</strong></span>
+                  <span id="net-status-badge"></span>
+                </div>
+              </div>
+              <div class="hidden md:flex flex-col w-32">
+                <div class="flex justify-between text-[10px] text-[#a89b87] mb-1">
+                  <span>Месяц (тик)</span><span id="hud-tick-sec">30с</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#2a221a] rounded-full overflow-hidden">
+                  <div id="hud-tick-bar" class="h-full bg-gradient-to-r from-[#c99733] to-[#f3d078] transition-all duration-500" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-board-pause" class="btn-bronze px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                ${r.status === 'paused' ? SVG.play + ' Продолжить' : SVG.pause + ' Совет ханов'}
+              </button>
+              <select id="sel-board-event" class="btn-bronze px-2.5 py-1.5 rounded-lg text-xs font-semibold focus:outline-none">
+                <option value="">Событие степи...</option>
+                <option value="dzhut">Великий Джут (Еда x0.5)</option>
+                <option value="gold_caravan">Золотой караван (Прибыль x2)</option>
+                <option value="invasion">Нашествие кочевников</option>
+                <option value="renaissance">Эпоха Ренессанса (Медресе -40%)</option>
+              </select>
+              <button id="btn-board-banks" class="btn-bronze px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                ${r.banksClosed ? 'Банки закрыты' : 'Закрыть банки'}
+              </button>
+              <button id="btn-board-qr" class="btn-bronze px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                ${SVG.qr} <span>QR</span>
+              </button>
+              <button id="btn-board-sim" class="btn-bronze px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#e6c167] flex items-center gap-1.5">
+                ${SVG.phone} <span>Тест-телефон</span>
+              </button>
+              <button id="btn-board-stop" class="px-4 py-1.5 rounded-lg bg-[#c81e30] hover:bg-[#e1273b] text-white text-xs font-bold uppercase tracking-wider shadow-lg">
+                СТОП ИГРА
+              </button>
+            </div>
+          </header>
+
+          <div id="hud-event-banner" class="hidden bg-[#c99733]/20 border-b border-[#d6ae54]/45 px-4 py-1.5 text-center text-xs font-semibold text-[#fde6a6]"></div>
+
+          <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+            <div class="flex-1 relative bg-[#1c1611] overflow-hidden">
+              <canvas id="atlas-canvas" class="block w-full h-full"></canvas>
+              <div id="hud-pause-overlay" class="${r.status === 'paused' ? 'flex' : 'hidden'} absolute inset-0 bg-black/75 backdrop-blur-xs items-center justify-center z-10">
+                <div class="glass-panel px-10 py-7 rounded-2xl text-center">
+                  <div class="font-imperial text-3xl font-bold text-[#e6c167]">Совет ханов (Пауза)</div>
+                  <p class="text-xs text-[#d6c9b4] mt-1">Телефоны учеников временно заморожены</p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="w-full lg:w-72 bg-[#14100c] border-t lg:border-t-0 lg:border-l border-[#d6ae54]/25 p-3 flex flex-col gap-3 overflow-y-auto shrink-0">
+              <div class="glass-subtle rounded-xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#e6c167]">Топ-5 Мощи</h3>
+                  <button id="btn-board-intrigue" class="text-[11px] px-2 py-0.5 rounded bg-[#261f18] text-[#d6c9b4] hover:text-[#e6c167]">
+                    ${r.hideTop5 ? 'Показать' : 'Интрига'}
+                  </button>
+                </div>
+                <div id="hud-top5" class="space-y-1.5"></div>
+              </div>
+
+              <div class="glass-subtle rounded-xl p-3 flex-1">
+                <h3 class="text-[11px] font-bold uppercase tracking-widest text-rose-400 mb-2">Активные походы</h3>
+                <div id="hud-campaigns" class="space-y-2"></div>
+              </div>
+            </aside>
+          </div>
+
+          <footer class="bg-[#0b0907] border-t border-[#d6ae54]/25 py-1.5 overflow-hidden whitespace-nowrap shrink-0">
+            <div id="hud-ticker" class="ticker-track text-xs text-[#f3e5c8] font-medium"></div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function updateTickProgress() {
+      if (!app.room) return;
+      const elap = Date.now() - app.room.lastTickAt;
+      const pct = Math.min(100, Math.round((elap / TICK_MS) * 100));
+      const sec = Math.max(0, Math.ceil((TICK_MS - elap) / 1000));
+      const bar = document.getElementById('hud-tick-bar'), lbl = document.getElementById('hud-tick-sec');
+      if (bar) bar.style.width = pct + '%';
+      if (lbl) lbl.textContent = sec + 'с';
+    }
+
+    function updateBoardHUD() {
+      if (!app.room || app.view !== 'teacher_board') return;
+      const r = app.room;
+      const mEl = document.getElementById('hud-month'); if (mEl) mEl.textContent = r.month;
+      updateTickProgress();
+
+      const evEl = document.getElementById('hud-event-banner');
+      if (evEl) {
+        if (r.activeEvent) { evEl.classList.remove('hidden'); evEl.innerHTML = `<strong class="text-[#f3d078]">${r.activeEvent.name}:</strong> ${r.activeEvent.desc}`; }
+        else evEl.classList.add('hidden');
+      }
+      const po = document.getElementById('hud-pause-overlay');
+      if (po) { po.classList.toggle('hidden', r.status !== 'paused'); po.classList.toggle('flex', r.status === 'paused'); }
+
+      const topEl = document.getElementById('hud-top5');
+      if (topEl) {
+        if (r.hideTop5) topEl.innerHTML = `<div class="py-5 text-center text-xs text-[#a89b87] italic">Рейтинг скрыт до финала урока</div>`;
+        else {
+          const ranked = [...r.cities].map(c => ({ ...c, sc: calcPowerScore(c, r).total })).sort((a, b) => b.sc - a.sc).slice(0, 5);
+          topEl.innerHTML = ranked.map((c, i) => `
+            <div class="flex items-center justify-between bg-[#0e0c0a]/75 px-2.5 py-1.5 rounded-lg text-xs border border-[#2c241c]">
+              <div class="flex items-center gap-2 truncate">
+                <span class="font-bold ${i === 0 ? 'text-[#e6c167]' : 'text-[#7c6e5c]'}">${i + 1}.</span>
+                <div class="truncate"><div class="font-semibold text-white truncate">${c.name}</div><div class="text-[10px] text-[#a89b87] truncate">${c.ownerName}</div></div>
+              </div>
+              <span class="font-mono font-bold text-[#e6c167]">${c.sc}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      const cpEl = document.getElementById('hud-campaigns');
+      if (cpEl) {
+        const now = Date.now();
+        cpEl.innerHTML = !r.campaigns.length ? `<div class="text-xs text-[#7c6e5c]">В степи спокойно.</div>` : r.campaigns.map(cp => {
+          const t = r.cities.find(c => c.id === cp.targetId);
+          const sum = cp.attackers.reduce((s, a) => s + a.army, 0);
+          const sec = Math.max(0, Math.ceil((cp.resolvesAt - now) / 1000));
+          return `
+            <div class="bg-[#2c1015]/80 border border-rose-500/45 rounded-lg p-2 text-xs">
+              <div class="flex justify-between font-bold text-rose-200"><span>Цель: ${t?.name}</span><span class="text-[#e6c167]">${sec}с</span></div>
+              <div class="text-[11px] text-[#d6c9b4] mt-0.5">Коалиция: ${cp.attackers.length} (${sum} воинов)</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tkEl = document.getElementById('hud-ticker');
+      if (tkEl) {
+        const txt = (r.news || []).map(n => `<span class="mx-6">${n.text}</span>`).join('·');
+        tkEl.innerHTML = `<span>${txt}</span><span>${txt}</span>`;
+      }
+    }
+
+    function bindTeacherBoard() {
+      document.getElementById('btn-board-pause')?.addEventListener('click', () => {
+        app.room.status = app.room.status === 'paused' ? 'playing' : 'paused';
+        if (app.room.status === 'playing') app.room.lastTickAt = Date.now();
+        const b = document.getElementById('btn-board-pause');
+        if (b) b.innerHTML = app.room.status === 'paused' ? SVG.play + ' Продолжить' : SVG.pause + ' Совет ханов';
+        broadcastState();
+      });
+      document.getElementById('sel-board-event')?.addEventListener('change', e => {
+        const id = e.target.value; if (!id) return; e.target.value = '';
+        const ev = EVENTS_META[id];
+        app.room.activeEvent = { id: ev.id, name: ev.name, desc: ev.desc, expiresAt: Date.now() + ev.dur };
+        if (id === 'invasion') {
+          let cnt = 0;
+          app.room.cities.forEach(c => { if (c.buildings.walls < 2 && c.army < 30) { c.gold = Math.round(c.gold * 0.8); cnt++; } });
+          pushNews(app.room, `НАШЕСТВИЕ: ${cnt} городов без укреплений потеряли 20% казны!`);
+        } else pushNews(app.room, `СОБЫТИЕ: ${ev.name} — ${ev.desc}`);
+        broadcastState();
+      });
+      document.getElementById('btn-board-banks')?.addEventListener('click', e => {
+        app.room.banksClosed = !app.room.banksClosed;
+        e.target.textContent = app.room.banksClosed ? 'Банки закрыты' : 'Закрыть банки';
+        broadcastState();
+      });
+      document.getElementById('btn-board-intrigue')?.addEventListener('click', e => {
+        app.room.hideTop5 = !app.room.hideTop5;
+        e.target.textContent = app.room.hideTop5 ? 'Показать' : 'Интрига';
+        broadcastState();
+      });
+      document.getElementById('btn-board-qr')?.addEventListener('click', () => {
+        const u = getJoinUrl(app.room.roomCode, net.chIdx);
+        openModal(`Подключение к комнате ${app.room.roomCode}`, `
+          <div class="flex flex-col items-center text-center gap-3">
+            <div class="text-4xl font-mono font-bold text-[#e6c167] tracking-widest">${app.room.roomCode}</div>
+            <div class="w-56 h-56 bg-white p-3 rounded-2xl qr-container">${u ? QRGen.toSvg(u) : '<div class="p-4 text-xs text-black">Загрузите файл на HTTPS-хостинг</div>'}</div>
+          </div>
+        `);
+      });
+      document.getElementById('btn-board-sim')?.addEventListener('click', openSimulator);
+      document.getElementById('btn-board-stop')?.addEventListener('click', () => {
+        app.room.status = 'ended';
+        pushNews(app.room, 'СТОП ИГРА! Подсчёт Очков Мощи Великой Степи!');
+        broadcastState();
+      });
+    }
+
+    // --- STUDENT MOBILE VIEWS ---
+    function viewStudentEntry(isSim) {
+      const ctx = isSim ? app.sim : app.student;
+      const room = isSim ? app.room : app.student.room;
+
+      if (!room) {
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+            <div class="w-10 h-10 border-4 border-[#e6c167] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div class="font-imperial text-2xl font-bold text-[#e6c167]">Подключение к комнате ${ctx.roomCode}...</div>
+            <div id="net-status-badge" class="mt-3"></div>
+            <button id="btn-stu-back" class="btn-bronze mt-6 px-4 py-2 rounded-xl text-xs font-semibold">← Вернуться</button>
+          </div>
+        `;
+      }
+
+      const myCity = room.cities.find(c => c.ownerId === ctx.playerId);
+      return `
+        <div class="flex-1 flex flex-col p-4 max-w-md mx-auto w-full overflow-hidden ${isSim ? 'h-full' : 'mobile-shell'}">
+          <div class="text-center mb-3 shrink-0">
+            <span class="text-[11px] font-mono text-[#e6c167] bg-[#e6c167]/10 px-3 py-1 rounded-full border border-[#d6ae54]/30">Комната ${room.roomCode}</span>
+            <h1 class="font-imperial text-2xl font-bold text-white mt-1">Выберите свой город</h1>
+          </div>
+
+          <div class="mb-3 shrink-0">
+            <input class="stu-name-inp w-full px-3.5 py-3 rounded-xl bg-[#17130f] border border-[#d6ae54]/35 text-white text-sm focus:outline-none focus:border-[#2ab7a9]"
+              type="text" value="${ctx.playerName}" placeholder="Введите ваше имя" />
+          </div>
+
+          ${myCity ? `
+            <div class="mb-3 p-3 rounded-xl bg-[#102623] border border-[#2ab7a9]/60 text-center shrink-0">
+              <div class="text-sm font-bold text-[#7de8dc]">Ваш город: ${myCity.name}</div>
+              <div class="text-xs text-[#d6c9b4] mt-0.5">Ожидайте старта на интерактивной доске...</div>
+            </div>
+          ` : ''}
+
+          <div class="space-y-2 overflow-y-auto flex-1 pr-1 pb-4">
+            ${room.cities.map(c => {
+              const z = ZONES[c.zoneId];
+              const isMine = c.ownerId === ctx.playerId, isTaken = !!c.ownerId && !isMine;
+              return `
+                <button class="btn-pick-city w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between min-h-[54px] ${
+                  isMine ? 'bg-[#102623] border-[#2ab7a9]' :
+                  isTaken ? 'bg-[#14100c]/40 border-[#261f18] opacity-45 cursor-not-allowed' :
+                  'bg-[#17130f] border-[#2c241c] hover:border-[#e6c167]/60'
+                }" data-cid="${c.id}" ${isTaken ? 'disabled' : ''}>
+                  <div class="min-w-0 pr-2">
+                    <div class="font-bold text-white text-sm flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${z.color}"></span>
+                      <span class="truncate">${c.name}</span>
+                    </div>
+                    <div class="text-[11px] text-[#a89b87] truncate mt-0.5">${z.name} · <span class="text-[#7de8dc]">${z.bonus}</span></div>
+                  </div>
+                  <span class="text-xs font-bold shrink-0 ${isMine ? 'text-[#7de8dc]' : isTaken ? 'text-[#7c6e5c]' : 'text-[#e6c167]'}">
+                    ${isMine ? 'Выбран' : isTaken ? c.ownerName : 'Выбрать'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindStudentEntry(scope, isSim) {
+      const ctx = isSim ? app.sim : app.student;
+      scope.querySelector('#btn-stu-back')?.addEventListener('click', () => { net.close(); app.view = 'landing'; render(); });
+      scope.querySelector('.stu-name-inp')?.addEventListener('input', e => {
+        ctx.playerName = e.target.value;
+        if (!isSim) sessionStorage.setItem('gvs4_pname', ctx.playerName);
+      });
+      scope.querySelectorAll('.btn-pick-city').forEach(b => b.addEventListener('click', () => {
+        const name = (scope.querySelector('.stu-name-inp')?.value || '').trim();
+        if (!name) { toast('Введите ваше имя!', 'warning'); return; }
+        ctx.playerName = name;
+        if (!isSim) sessionStorage.setItem('gvs4_pname', name);
+        sendAction(isSim, 'claim', { name }, b.getAttribute('data-cid'));
+      }));
+    }
+
+    function viewStudentPlay(r, ctx, isSim) {
+      const city = r.cities.find(c => c.id === ctx.cityId);
+      if (!city) return `<div class="p-6 text-center text-[#a89b87] text-sm">Город не найден.</div>`;
+      const now = Date.now(), deltas = calcDeltas(city, r);
+      const incTr = r.treaties.filter(t => t.cityB === city.id && t.status === 'pending');
+      const incLn = r.loans.filter(l => l.borrowerId === city.id && l.status === 'pending');
+      const incP2p = r.tradeOffers.filter(t => t.toId === city.id && t.status === 'pending');
+      const diploCnt = incTr.length + incLn.length + incP2p.length;
+
+      const myAllies = r.treaties.filter(t => t.type === 'alliance' && t.status === 'active' && (t.cityA === city.id || t.cityB === city.id))
+        .map(t => t.cityA === city.id ? t.cityB : t.cityA);
+      const alertCamp = r.campaigns.find(cp => cp.targetId === city.id || myAllies.includes(cp.targetId));
+      const alertTarget = alertCamp ? r.cities.find(c => c.id === alertCamp.targetId) : null;
+      const fmtD = v => v >= 0 ? `<span class="text-[#2ab7a9]">+${v}</span>` : `<span class="text-rose-400">${v}</span>`;
+
+      return `
+        <div class="flex flex-col bg-[#0e0c0a] max-w-md mx-auto w-full relative ${isSim ? 'h-full' : 'mobile-shell'}">
+          <header class="bg-[#17130f] border-b border-[#d6ae54]/30 p-3 shrink-0 z-20">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-imperial text-xl font-bold text-[#e6c167] leading-none">${city.name}</div>
+                <div class="text-[10px] text-[#a89b87] mt-0.5">${city.zoneName} · Месяц ${r.month}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg bg-[#2ab7a9]/15 border border-[#2ab7a9]/40 text-[#7de8dc] text-xs font-bold">Привлек. ${city.attractiveness}%</span>
+                ${city.shieldUntil > now ? `<span class="px-1.5 py-0.5 rounded bg-sky-600/30 text-sky-300 text-[10px] font-bold">Щит</span>` : ''}
+                ${city.vassalOf ? `<span class="px-1.5 py-0.5 rounded bg-rose-600/30 text-rose-300 text-[10px] font-bold">Дань</span>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-6 gap-1 text-center">
+              <div class="bg-[#0e0c0a]/85 rounded-lg py-1 border border-[#2c241c]"><div>${SVG.dinar}</div><div class="text-xs font-bold text-[#e6c167]">${city.gold}</div><div class="text-[9px]">${fmtD(deltas.g)}</div></div>
+              <div class="bg-[#0e0c0a]/85 rounded-lg py-1 border border-[#2c241c]"><div>${SVG.wheat}</div><div class="text-xs font-bold text-emerald-400">${city.food}</div><div class="text-[9px]">${fmtD(deltas.f)}</div></div>
+              <div class="bg-[#0e0c0a]/85 rounded-lg py-1 border border-[#2c241c]"><div>${SVG.anvil}</div><div class="text-xs font-bold text-sky-400">${city.materials}</div><div class="text-[9px]">${fmtD(deltas.m)}</div></div>
+              <div class="bg-[#0e0c0a]/85 rounded-lg py-1 border border-[#2c241c]"><div>${SVG.silk}</div><div class="text-xs font-bold text-purple-300">${city.goods}</div><div class="text-[9px]">${fmtD(deltas.gd)}</div></div>
+              <div class="bg-[#0e0c0a]/85 rounded-lg py-1 border border-[#2c241c]"><div>${SVG.people}</div><div class="text-xs font-bold text-white">${city.population}</div><div class="text-[9px] text-[#7c6e5c]">жит.</div></div>
+              <div class="bg-[#0e0c0a]/85 rounded-lg py-1 border border-[#2c241c]"><div>${SVG.sabers}</div><div class="text-xs font-bold text-rose-400">${city.army}</div><div class="text-[9px] text-[#7c6e5c]">арм.</div></div>
+            </div>
+
+            ${alertCamp ? `
+              <div class="mt-2 bg-[#c81e30] text-white text-xs font-bold px-3 py-2 rounded-lg animate-pulse flex justify-between items-center">
+                <span>${alertCamp.targetId === city.id ? 'ТРЕВОГА: НА ВАС ИДЁТ ПОХОД!' : `СОЮЗНИК ${alertTarget?.name} ПОД УДАРОМ!`}</span>
+                <button class="btn-go-war underline">К бою</button>
+              </div>
+            ` : ''}
+          </header>
+
+          <main class="flex-1 overflow-y-auto p-3 space-y-3">
+            ${ctx.tab === 'city' ? tabCity(city, r) : ''}
+            ${ctx.tab === 'trade' ? tabTrade(city, r) : ''}
+            ${ctx.tab === 'war' ? tabWar(city, r) : ''}
+            ${ctx.tab === 'diplo' ? tabDiplo(city, r, incTr, incLn, incP2p) : ''}
+          </main>
+
+          <nav class="bg-[#17130f] border-t border-[#d6ae54]/25 grid grid-cols-4 shrink-0 z-20">
+            ${[
+              { id: 'city',  icon: SVG.tower,     label: 'Город',      badge: 0 },
+              { id: 'trade', icon: SVG.caravan,   label: 'Торговля',   badge: 0 },
+              { id: 'war',   icon: SVG.shield,    label: 'Война',      badge: r.campaigns.length },
+              { id: 'diplo', icon: SVG.handshake, label: 'Дипломатия', badge: diploCnt }
+            ].map(t => `
+              <button class="btn-tab py-2.5 min-h-[54px] flex flex-col items-center justify-center relative transition ${ctx.tab === t.id ? 'text-[#e6c167] bg-[#e6c167]/10' : 'text-[#9b8d7a]'}" data-tab="${t.id}">
+                ${t.icon}<span class="text-[10px] font-semibold mt-1">${t.label}</span>
+                ${t.badge > 0 ? `<span class="absolute top-1.5 right-3 bg-[#c81e30] text-white text-[9px] font-bold px-1.5 rounded-full">${t.badge}</span>` : ''}
+              </button>
+            `).join('')}
+          </nav>
+
+          ${r.status === 'paused' ? `
+            <div class="absolute inset-0 z-40 bg-black/85 backdrop-blur-sm flex items-center justify-center p-6 text-center">
+              <div><div class="font-imperial text-3xl font-bold text-[#e6c167]">Совет ханов</div><p class="text-xs text-[#d6c9b4] mt-2">Учитель поставил игру на паузу. Внимание на доску!</p></div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function tabCity(city, r) {
+      const sc = getSoldierCost(city), lim = getArmyLimit(city), now = Date.now();
+      return `
+        <div class="glass-subtle rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#a89b87] mb-2">Ставка налогов</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${[['low','Низкие','+Привлек.'],['medium','Средние','Баланс'],['high','Высокие','++Казна']].map(([id,l,s]) => `
+              <button class="btn-tax py-2.5 rounded-lg border text-center min-h-[44px] ${city.taxRate === id ? 'bg-[#e6c167]/20 border-[#e6c167] text-[#e6c167]' : 'bg-[#0e0c0a]/70 border-[#2c241c] text-[#a89b87]'}" data-rate="${id}">
+                <div class="text-xs font-bold">${l}</div><div class="text-[10px] opacity-80">${s}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="glass-subtle rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-white">Найм воинов (${city.army} / ${lim})</div>
+            <div class="text-[11px] text-[#a89b87]">1 воин: ${sc.g} монет, ${sc.m} матер.</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button class="btn-recruit px-3.5 py-2.5 rounded-lg bg-[#9f1d2c] hover:bg-[#c81e30] text-white text-xs font-bold min-h-[44px]" data-cnt="5">+5</button>
+            <button class="btn-recruit px-3.5 py-2.5 rounded-lg bg-[#c81e30] hover:bg-[#e1273b] text-white text-xs font-bold min-h-[44px]" data-cnt="15">+15</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          ${BUILDINGS.map(b => {
+            const lvl = city.buildings[b.key];
+            const cost = getUpgradeCost(city, b.key, r.activeEvent);
+            const can = city.gold >= cost.g && city.materials >= cost.m && !city.buildingJob;
+            const isBuilding = city.buildingJob && city.buildingJob.key === b.key;
+            const secLeft = isBuilding ? Math.max(1, Math.ceil((city.buildingJob.finishesAt - now) / 1000)) : 0;
+            return `
+              <div class="glass-subtle rounded-xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white flex items-center gap-1.5 truncate">${b.icon} <span>${b.name}</span> <span class="text-[#e6c167]">Ур.${lvl}</span></div>
+                  <div class="text-[11px] text-[#a89b87] truncate mt-0.5">${b.desc}</div>
+                </div>
+                ${lvl >= 5 ? `<span class="px-2.5 py-1.5 rounded-lg bg-[#102623] text-[#7de8dc] text-[10px] font-bold shrink-0">МАКС</span>` :
+                  isBuilding ? `<span class="px-2.5 py-1.5 rounded-lg bg-[#e6c167]/20 text-[#e6c167] text-[11px] font-bold shrink-0">Строится ${secLeft}с</span>` : `
+                  <button class="btn-upg px-3 py-2 rounded-lg text-xs font-bold shrink-0 min-h-[40px] ${can ? 'btn-gold' : 'bg-[#261f18] text-rose-400/80'}" data-b="${b.key}">
+                    ${cost.g}з · ${cost.m}м
+                  </button>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function tabTrade(city, r) {
+      const others = r.cities.filter(c => c.id !== city.id);
+      const actCar = r.caravans.filter(c => c.fromId === city.id).length;
+      const myLoans = r.loans.filter(l => (l.lenderId === city.id || l.borrowerId === city.id) && l.status === 'active');
+
+      return `
+        <div class="glass-subtle rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#e6c167]">Отправить караван</h3>
+            <span class="text-[11px] text-[#a89b87]">Слоты: ${actCar} / ${city.buildings.market}</span>
+          </div>
+          <div class="flex gap-2">
+            <select class="inp-car-to flex-1 bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2.5 text-xs text-white">
+              ${others.map(o => `<option value="${o.id}">${o.name} (${o.zoneName})</option>`).join('')}
+            </select>
+            <input class="inp-car-amt w-16 bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2.5 text-xs text-center text-white" type="number" min="10" max="${Math.max(10, city.goods)}" value="${Math.min(30, Math.max(10, city.goods))}" />
+          </div>
+          <button class="btn-caravan btn-gold w-full py-2.5 rounded-lg text-xs font-bold min-h-[44px]">Отправить товары (+70% прибыли)</button>
+        </div>
+
+        <div class="glass-subtle rounded-xl p-3 space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Прямой обмен (P2P)</h3>
+          <select class="inp-p2p-to w-full bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2 text-xs text-white">
+            ${others.map(o => `<option value="${o.id}">${o.name}</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <div class="flex gap-1">
+              <select class="inp-p2p-or flex-1 bg-[#0e0c0a] border border-[#3a3026] rounded px-1 py-1.5 text-white">
+                <option value="food">Отдам Еду</option><option value="materials">Отдам Матер.</option><option value="goods">Отдам Товары</option><option value="gold">Отдам Казну</option>
+              </select>
+              <input class="inp-p2p-oa w-12 bg-[#0e0c0a] border border-[#3a3026] rounded text-center text-white" type="number" value="30" />
+            </div>
+            <div class="flex gap-1">
+              <select class="inp-p2p-wr flex-1 bg-[#0e0c0a] border border-[#3a3026] rounded px-1 py-1.5 text-white">
+                <option value="materials">Хочу Матер.</option><option value="food">Хочу Еду</option><option value="goods">Хочу Товары</option><option value="gold">Хочу Казну</option>
+              </select>
+              <input class="inp-p2p-wa w-12 bg-[#0e0c0a] border border-[#3a3026] rounded text-center text-white" type="number" value="30" />
+            </div>
+          </div>
+          <button class="btn-p2p w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs min-h-[44px]">Предложить обмен</button>
+        </div>
+
+        <div class="glass-subtle rounded-xl p-3 space-y-1.5">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#2ab7a9]">Внешний рынок (по 25 ед.)</h3>
+          ${[['food','Еда',44,28],['materials','Материалы',69,44],['goods','Товары',94,60]].map(([res,lbl,b,s]) => `
+            <div class="flex items-center justify-between bg-[#0e0c0a]/80 px-2.5 py-2 rounded-lg text-xs">
+              <span class="font-semibold">${lbl}</span>
+              <div class="flex gap-1.5">
+                <button class="btn-mkt px-2.5 py-1.5 rounded bg-[#1d7a70] text-white font-bold text-[11px]" data-res="${res}" data-mode="buy">Куп. ${b}</button>
+                <button class="btn-mkt px-2.5 py-1.5 rounded bg-[#2c241c] text-[#e6c167] font-bold text-[11px]" data-res="${res}" data-mode="sell">Прод. +${s}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="glass-subtle rounded-xl p-3 space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-purple-300">Банк и Кредиты</h3>
+          ${r.banksClosed ? `<div class="text-xs text-rose-400">Банки закрыты перед финалом.</div>` : `
+            <div class="grid grid-cols-2 gap-1.5">
+              <select class="inp-ln-to col-span-2 bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2 text-xs text-white">
+                ${others.map(o => `<option value="${o.id}">${o.name}</option>`).join('')}
+              </select>
+              <input class="inp-ln-amt bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2 text-xs text-white" type="number" value="150" min="50" />
+              <select class="inp-ln-rate bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2 text-xs text-white">
+                <option value="20">+20% (6 тиков)</option><option value="30">+30% (6 тиков)</option><option value="40">+40% (6 тиков)</option>
+              </select>
+            </div>
+            <button class="btn-loan w-full py-2.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-bold text-xs min-h-[44px]">Выдать кредит</button>
+          `}
+          ${myLoans.length ? `<div class="pt-2 border-t border-[#2c241c] space-y-1">${myLoans.map(l => {
+            const isL = l.lenderId === city.id;
+            const o = r.cities.find(c => c.id === (isL ? l.borrowerId : l.lenderId));
+            return `<div class="text-[11px] bg-[#0e0c0a]/80 p-2 rounded flex justify-between">
+              <span>${isL ? 'Выдали →' : 'Долг ←'} <strong>${o?.name}</strong></span>
+              <span class="${l.defaulted ? 'text-rose-400 font-bold' : 'text-[#e6c167]'}">${l.remainingDue} ${l.defaulted ? '(ДЕФОЛТ)' : ''}</span>
+            </div>`;
+          }).join('')}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function tabWar(city, r) {
+      const now = Date.now(), others = r.cities.filter(c => c.id !== city.id);
+      return `
+        ${city.vassalOf ? `
+          <div class="bg-[#2c1015] border border-rose-500 rounded-xl p-3 flex items-center justify-between">
+            <span class="text-xs text-rose-200">Вы платите 15% дани сюзерену</span>
+            <button class="btn-uprising px-3 py-2 rounded-lg bg-[#c81e30] text-white text-xs font-bold">Восстание</button>
+          </div>
+        ` : ''}
+
+        <div class="glass-subtle rounded-xl p-3 space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Активные походы</h3>
+          ${!r.campaigns.length ? `<div class="text-xs text-[#7c6e5c]">Нет активных походов.</div>` : r.campaigns.map(cp => {
+            const t = r.cities.find(c => c.id === cp.targetId);
+            const isT = cp.targetId === city.id, isI = cp.initiatorId === city.id;
+            const sec = Math.max(0, Math.ceil((cp.resolvesAt - now) / 1000));
+            return `
+              <div class="bg-[#0e0c0a]/85 border border-rose-500/45 rounded-lg p-3 space-y-2">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-white">Цель: ${t?.name}</span><span class="text-[#e6c167]">Бой через ${sec}с</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${!isT ? `
+                    <button class="btn-war-join px-3 py-2 rounded bg-[#c81e30] text-white text-xs font-bold" data-id="${cp.id}" data-side="atk">В атаку (+10)</button>
+                    <button class="btn-war-join px-3 py-2 rounded bg-sky-600 text-white text-xs font-bold" data-id="${cp.id}" data-side="def">Подмога (+10)</button>
+                  ` : `
+                    <button class="btn-ransom-off px-3 py-2 rounded bg-[#e6c167] text-[#0e0c0a] text-xs font-bold" data-id="${cp.id}">Откуп (100 монет)</button>
+                  `}
+                  ${isI && cp.ransomOffer ? `<button class="btn-ransom-acc px-3 py-2 rounded bg-[#2ab7a9] text-[#0e0c0a] text-xs font-bold" data-id="${cp.id}">Принять откуп ${cp.ransomOffer.amount}</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="glass-subtle rounded-xl p-3 space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#e6c167]">Объявить поход</h3>
+          <div class="flex gap-2">
+            <select class="inp-war-to flex-1 bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2.5 text-xs text-white">
+              ${others.map(o => `<option value="${o.id}">${o.name} ${o.shieldUntil > now ? '(Щит)' : ''}</option>`).join('')}
+            </select>
+            <input class="inp-war-amt w-16 bg-[#0e0c0a] border border-[#3a3026] rounded-lg px-2 py-2.5 text-xs text-center text-white" type="number" min="5" max="${Math.max(5, city.army)}" value="${Math.min(15, Math.max(5, city.army))}" />
+          </div>
+          <button class="btn-war-dec w-full py-2.5 rounded-lg bg-[#c81e30] hover:bg-[#e1273b] text-white font-bold text-xs min-h-[44px]">Объявить поход (сбор 25 сек)</button>
+        </div>
+      `;
+    }
+
+    function tabDiplo(city, r, incTr, incLn, incP2p) {
+      const others = r.cities.filter(c => c.id !== city.id);
+      return `
+        ${(incTr.length + incLn.length + incP2p.length) > 0 ? `
+          <div class="glass-subtle rounded-xl p-3 border-[#e6c167]/50 space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#e6c167]">Входящие предложения</h3>
+            ${incTr.map(t => {
+              const f = r.cities.find(c => c.id === t.cityA);
+              return `<div class="bg-[#0e0c0a]/85 p-2.5 rounded-lg flex items-center justify-between text-xs">
+                <span><strong>${f?.name}</strong>: ${t.type === 'alliance' ? 'Военный союз' : 'Торговый пакт'}</span>
+                <div class="flex gap-1.5">
+                  <button class="btn-tr-resp px-2.5 py-1.5 rounded bg-[#2ab7a9] text-[#0e0c0a] font-bold" data-id="${t.id}" data-acc="1">Да</button>
+                  <button class="btn-tr-resp px-2.5 py-1.5 rounded bg-[#2c241c] text-[#d6c9b4]" data-id="${t.id}" data-acc="0">Нет</button>
+                </div>
+              </div>`;
+            }).join('')}
+            ${incLn.map(l => {
+              const f = r.cities.find(c => c.id === l.lenderId);
+              return `<div class="bg-[#0e0c0a]/85 p-2.5 rounded-lg flex items-center justify-between text-xs">
+                <span><strong>${f?.name}</strong>: Кредит ${l.principal} (вернуть ${l.totalDue})</span>
+                <div class="flex gap-1.5">
+                  <button class="btn-ln-resp px-2.5 py-1.5 rounded bg-[#2ab7a9] text-[#0e0c0a] font-bold" data-id="${l.id}" data-acc="1">Взять</button>
+                  <button class="btn-ln-resp px-2.5 py-1.5 rounded bg-[#2c241c] text-[#d6c9b4]" data-id="${l.id}" data-acc="0">Нет</button>
+                </div>
+              </div>`;
+            }).join('')}
+            ${incP2p.map(t => {
+              const f = r.cities.find(c => c.id === t.fromId);
+              return `<div class="bg-[#0e0c0a]/85 p-2.5 rounded-lg flex items-center justify-between text-xs">
+                <span><strong>${f?.name}</strong>: ${t.offerAmt} ${RES_NAMES[t.offerRes]} за ${t.wantAmt} ${RES_NAMES[t.wantRes]}</span>
+                <div class="flex gap-1.5">
+                  <button class="btn-p2p-resp px-2.5 py-1.5 rounded bg-[#2ab7a9] text-[#0e0c0a] font-bold" data-id="${t.id}" data-acc="1">Обмен</button>
+                  <button class="btn-p2p-resp px-2.5 py-1.5 rounded bg-[#2c241c] text-[#d6c9b4]" data-id="${t.id}" data-acc="0">Нет</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        <div class="space-y-1.5">
+          ${others.map(o => {
+            const hasTr = r.treaties.some(t => t.type === 'trade' && t.status === 'active' && ((t.cityA === city.id && t.cityB === o.id) || (t.cityB === city.id && t.cityA === o.id)));
+            const hasAl = r.treaties.some(t => t.type === 'alliance' && t.status === 'active' && ((t.cityA === city.id && t.cityB === o.id) || (t.cityB === city.id && t.cityA === o.id)));
+            return `
+              <div class="glass-subtle rounded-xl p-2.5 flex items-center justify-between text-xs">
+                <div><div class="font-bold text-white">${o.name}</div><div class="text-[10px] text-[#a89b87]">${o.ownerName} · Жителей: ${o.population}</div></div>
+                <div class="flex gap-1.5">
+                  ${hasTr ? `<span class="px-2 py-1.5 rounded bg-[#e6c167]/20 text-[#e6c167] text-[10px] font-bold">Пакт</span>` :
+                    `<button class="btn-tr-prop px-2.5 py-1.5 rounded bg-[#261f18] hover:bg-[#332920] text-[#e6c167] text-[10px] font-bold" data-to="${o.id}" data-tt="trade">+Пакт</button>`}
+                  ${hasAl ? `<span class="px-2 py-1.5 rounded bg-[#2ab7a9]/20 text-[#7de8dc] text-[10px] font-bold">Союз</span>` :
+                    `<button class="btn-tr-prop px-2.5 py-1.5 rounded bg-[#261f18] hover:bg-[#332920] text-[#7de8dc] text-[10px] font-bold" data-to="${o.id}" data-tt="alliance">+Союз</button>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function bindStudentPlay(scope, isSim) {
+      const ctx = isSim ? app.sim : app.student;
+      const re = () => isSim ? renderSimulator() : render();
+      scope.querySelectorAll('.btn-tab').forEach(b => b.addEventListener('click', () => { ctx.tab = b.getAttribute('data-tab'); re(); }));
+      scope.querySelector('.btn-go-war')?.addEventListener('click', () => { ctx.tab = 'war'; re(); });
+      scope.querySelectorAll('.btn-tax').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'tax', { rate: b.getAttribute('data-rate') })));
+      scope.querySelectorAll('.btn-recruit').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'recruit', { cnt: Number(b.getAttribute('data-cnt')) })));
+      scope.querySelectorAll('.btn-upg').forEach(b => b.addEventListener('click', () => {
+        sendAction(isSim, 'upgrade', { b: b.getAttribute('data-b') });
+        toast('Строительство начато (15 сек)', 'info');
+      }));
+      scope.querySelector('.btn-caravan')?.addEventListener('click', () => {
+        sendAction(isSim, 'caravan', { to: scope.querySelector('.inp-car-to')?.value, amt: Number(scope.querySelector('.inp-car-amt')?.value) || 20 });
+        toast('Караван вышел в путь!', 'success');
+      });
+      scope.querySelector('.btn-p2p')?.addEventListener('click', () => {
+        sendAction(isSim, 'p2p_propose', {
+          to: scope.querySelector('.inp-p2p-to')?.value,
+          or: scope.querySelector('.inp-p2p-or')?.value, oa: Number(scope.querySelector('.inp-p2p-oa')?.value) || 20,
+          wr: scope.querySelector('.inp-p2p-wr')?.value, wa: Number(scope.querySelector('.inp-p2p-wa')?.value) || 20
+        });
+        toast('Предложение обмена отправлено', 'info');
+      });
+      scope.querySelectorAll('.btn-mkt').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'market', { res: b.getAttribute('data-res'), mode: b.getAttribute('data-mode') })));
+      scope.querySelector('.btn-loan')?.addEventListener('click', () => {
+        sendAction(isSim, 'loan_propose', {
+          to: scope.querySelector('.inp-ln-to')?.value,
+          amt: Number(scope.querySelector('.inp-ln-amt')?.value) || 150,
+          rate: Number(scope.querySelector('.inp-ln-rate')?.value) || 20, ticks: 6
+        });
+        toast('Кредит предложен', 'info');
+      });
+      scope.querySelector('.btn-war-dec')?.addEventListener('click', () => {
+        sendAction(isSim, 'war_declare', { to: scope.querySelector('.inp-war-to')?.value, amt: Number(scope.querySelector('.inp-war-amt')?.value) || 10 });
+        toast('Поход объявлен!', 'warning');
+      });
+      scope.querySelectorAll('.btn-war-join').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'war_join', { id: b.getAttribute('data-id'), side: b.getAttribute('data-side'), amt: 10 })));
+      scope.querySelectorAll('.btn-ransom-off').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'ransom_offer', { id: b.getAttribute('data-id'), amt: 100 })));
+      scope.querySelectorAll('.btn-ransom-acc').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'ransom_accept', { id: b.getAttribute('data-id') })));
+      scope.querySelector('.btn-uprising')?.addEventListener('click', () => sendAction(isSim, 'uprising'));
+      scope.querySelectorAll('.btn-tr-prop').forEach(b => b.addEventListener('click', () => {
+        sendAction(isSim, 'treaty_propose', { to: b.getAttribute('data-to'), tt: b.getAttribute('data-tt') });
+        toast('Предложение отправлено', 'info');
+      }));
+      scope.querySelectorAll('.btn-tr-resp').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'treaty_resp', { id: b.getAttribute('data-id'), acc: b.getAttribute('data-acc') === '1' })));
+      scope.querySelectorAll('.btn-ln-resp').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'loan_resp', { id: b.getAttribute('data-id'), acc: b.getAttribute('data-acc') === '1' })));
+      scope.querySelectorAll('.btn-p2p-resp').forEach(b => b.addEventListener('click', () => sendAction(isSim, 'p2p_resp', { id: b.getAttribute('data-id'), acc: b.getAttribute('data-acc') === '1' })));
+    }
+
+    function viewEndScreen(r, myCityId, isTeacher) {
+      const ranked = r.cities.map(c => ({ ...c, sc: calcPowerScore(c, r) })).sort((a, b) => b.sc.total - a.sc.total);
+      const nomPop = [...ranked].sort((a, b) => b.population - a.population)[0];
+      const nomTrade = [...ranked].sort((a, b) => b.stats.tradeProfit - a.stats.tradeProfit)[0];
+      const nomWar = [...ranked].sort((a, b) => (b.stats.raidsWon * 50 + b.army) - (a.stats.raidsWon * 50 + a.army))[0];
+      const nomFort = [...ranked].sort((a, b) => (b.buildings.walls * 100 - b.stats.timesRaided * 80) - (a.buildings.walls * 100 - a.stats.timesRaided * 80))[0];
+
+      return `
+        <div class="flex-1 p-4 sm:p-8 max-w-6xl mx-auto w-full space-y-6">
+          <div class="text-center">
+            <div class="text-xs uppercase tracking-[0.25em] text-[#e6c167] font-bold">Итоги урока · Месяц ${r.month}</div>
+            <h1 class="font-imperial text-4xl sm:text-6xl font-bold text-white mt-1">Очки Мощи Великой Степи</h1>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            ${[ranked[1], ranked[0], ranked[2]].filter(Boolean).map((c, idx) => {
+              const place = idx === 1 ? 1 : (idx === 0 ? 2 : 3);
+              return `
+                <div class="glass-panel rounded-2xl p-5 text-center ${place === 1 ? 'border-[#e6c167] sm:-translate-y-3' : ''}">
+                  <div class="text-xs font-bold uppercase tracking-widest ${place === 1 ? 'text-[#e6c167]' : 'text-[#a89b87]'}">${place} место</div>
+                  <div class="font-imperial text-2xl font-bold text-white mt-1">${c.name}</div>
+                  <div class="text-xs text-[#a89b87] mb-2">${c.ownerName}</div>
+                  <div class="text-4xl font-mono font-bold text-[#e6c167]">${c.sc.total}</div>
+                  <div class="text-[11px] text-[#a89b87] mt-1">очков мощи</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            ${[
+              ['Повелитель Степи', ranked[0], ranked[0]?.sc.total + ' очк.'],
+              ['Магнит народов', nomPop, nomPop?.population + ' жит.'],
+              ['Золотой ростовщик', nomTrade, nomTrade?.stats.tradeProfit + ' торг.'],
+              ['Гроза границ', nomWar, nomWar?.army + ' воинов'],
+              ['Неприступная твердыня', nomFort, 'Стены Ур.' + nomFort?.buildings.walls]
+            ].map(([t, c, v]) => `
+              <div class="glass-subtle rounded-xl p-3 text-center">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#e6c167] mb-1">${t}</div>
+                <div class="font-bold text-sm text-white truncate">${c?.name || '-'}</div>
+                <div class="text-[10px] text-[#a89b87] truncate">${c?.ownerName || ''}</div>
+                <div class="text-xs font-mono text-[#7de8dc] mt-1">${v}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#0e0c0a]/85 text-[#a89b87] uppercase">
+                  <tr>
+                    <th class="p-3">#</th><th class="p-3">Город / Правитель</th><th class="p-3">Жители</th>
+                    <th class="p-3">Здания</th><th class="p-3">Армия</th><th class="p-3">Казна</th>
+                    <th class="p-3 text-right text-[#e6c167]">ИТОГО</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#2c241c]">
+                  ${ranked.map((c, i) => `
+                    <tr class="${c.id === myCityId ? 'bg-[#102623]' : ''}">
+                      <td class="p-3 font-bold text-[#a89b87]">${i + 1}</td>
+                      <td class="p-3"><div class="font-bold text-white">${c.name}</div><div class="text-[10px] text-[#a89b87]">${c.ownerName}</div></td>
+                      <td class="p-3">${c.population} <span class="text-[#7c6e5c]">(${c.sc.popPts})</span></td>
+                      <td class="p-3">${c.sc.archPts}</td>
+                      <td class="p-3">${c.army} <span class="text-[#7c6e5c]">(${c.sc.milPts})</span></td>
+                      <td class="p-3">${c.gold}</td>
+                      <td class="p-3 text-right font-mono font-bold text-[#e6c167] text-sm">${c.sc.total}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${isTeacher ? `<div class="text-center pb-8"><button id="btn-new-lesson" class="btn-bronze px-6 py-3 rounded-xl text-sm font-bold">Создать новый урок</button></div>` : ''}
+        </div>
+      `;
+    }
+
+    function bindEndScreen() {
+      document.getElementById('btn-new-lesson')?.addEventListener('click', () => {
+        net.close(); if (app.hostTimer) clearInterval(app.hostTimer);
+        app.room = null; app.view = 'landing'; render();
+      });
+    }
+
+    // =========================================================================
+    // 14. BUILT-IN STUDENT PHONE SIMULATOR
+    // =========================================================================
+    function openSimulator() {
+      app.simOpen = true;
+      document.getElementById('sim-drawer').classList.remove('translate-x-full');
+      renderSimulator();
+    }
+    function closeSimulator() {
+      app.simOpen = false;
+      document.getElementById('sim-drawer').classList.add('translate-x-full');
+    }
+    document.getElementById('sim-close').addEventListener('click', closeSimulator);
+
+    function renderSimulator() {
+      const box = document.getElementById('sim-root');
+      if (!box || !app.room) return;
+      const mine = app.room.cities.find(c => c.ownerId === app.sim.playerId);
+      if (mine) app.sim.cityId = mine.id;
+      if (app.room.status === 'lobby' || !mine) {
+        box.innerHTML = viewStudentEntry(true); bindStudentEntry(box, true);
+      } else if (app.room.status === 'ended') {
+        box.innerHTML = viewEndScreen(app.room, app.sim.cityId, false);
+      } else {
+        box.innerHTML = viewStudentPlay(app.room, app.sim, true); bindStudentPlay(box, true);
+      }
+    }
+
+    // =========================================================================
+    // 15. BOOTSTRAP (AUTO-DETECT ?room=XXXX&ch=0 FOR STUDENTS)
+    // =========================================================================
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(location.search);
+      const roomParam = params.get('room');
+      const chParam = params.get('ch') || '0';
+      if (roomParam && /^\d{4}$/.test(roomParam.trim())) {
+        connectStudent(roomParam.trim(), Number(chParam));
+      } else {
+        app.view = 'landing';
+        render();
+      }
+    });
+
+  })();
+  </script>
+</body>
+</html>
